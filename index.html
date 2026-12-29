@@ -1,18 +1,24 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nabi Studio · 나비 작업실</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5fa;color:#292639;font:14px Arial,sans-serif;word-break:keep-all}header,main{max-width:1460px;margin:auto;padding:0 4vw}header,.row,h2,.bar{display:flex;align-items:center;gap:9px}header{height:88px}strong{font: bold 28px Georgia;letter-spacing:-1px}small,p,#status{color:#78758a;font-size:13px;line-height:1.6}.end{margin-left:auto}button,select{border:1px solid #e4e1ed;background:white;border-radius:10px;padding:10px 13px;color:inherit;font:bold 13px Arial;cursor:pointer}button:hover,select:hover,.on{color:#6945db;border-color:#9375ec;background:#f3efff}button:disabled{opacity:.45;cursor:default}main{display:grid;grid-template-columns:1fr 1.32fr 1.15fr;gap:18px;padding-bottom:36px}.col{display:flex;flex-direction:column;gap:18px}section,dialog{background:white;border:1px solid #e9e7ef;padding:21px;border-radius:20px;box-shadow:0 4px 12px #33285805;min-width:0}section{display:flex;flex-direction:column;gap:14px;flex:auto}h2{margin:0;font-size:17px;letter-spacing:-.6px}b{background:#eee9ff;color:#7351da;font:bold 14px Arial;padding:6px 9px;border-radius:9px}textarea{resize:vertical;width:100%;border:1px solid #e8e6ef;background:#fbfbfd;border-radius:11px;font:14px/1.65 Arial;padding:12px;color:inherit;min-height:90px}textarea:focus{outline:2px solid #bbabfa}textarea::placeholder{color:#9692a6}.slot{position:relative;display:grid;place-items:center;text-align:center;cursor:pointer;border-radius:14px;border:1.5px dashed #d5cfe5;background:#faf9fd;flex:1;min-height:138px;overflow:hidden;color:#655f78;line-height:1.9}.slot.active{border-color:#8968eb;background-color:#f7f4ff}.slot img{position:absolute;width:100%;height:100%;object-fit:contain}.slot svg{display:block;margin:0 auto 8px}.tools{display:flex;gap:5px;flex-wrap:wrap}.tools button{padding:7px 10px}.board{position:relative}canvas{display:block;width:100%;aspect-ratio:1.2;touch-action:none;cursor:crosshair;background:radial-gradient(#dad6e7 .9px,transparent 1px) 0 0/16px 16px;border:1px solid #e6e3ed;border-radius:13px}.board span{position:absolute;top:48%;width:100%;text-align:center;color:#918da4;pointer-events:none}.bar{flex-wrap:wrap}.dot{padding:0;width:21px;height:21px;border:3px solid white;border-radius:50%}.dot.on{box-shadow:0 0 0 1.5px #9992aa}.primary{background:#7451df;color:white;border:0;font-size:16px;padding:16px}.primary:hover{background:#6340c8;color:white}.wide{flex:1}dialog{max-width:min(440px,94vw);line-height:1.7}dialog::backdrop{background:#20193755}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#302b43;color:white;padding:13px 20px;border-radius:14px;z-index:5}#status:before{content:'● ';color:#5aba98}input[type=range]{accent-color:#7451df;width:72px}footer{text-align:center;padding-bottom:26px} @media(max-width:1050px){main{grid-template-columns:1fr 1.2fr}#output{grid-column:1/-1}}@media(max-width:720px){main{display:flex;flex-direction:column}header{height:76px}strong{font-size:21px}#status{font-size:11px}section{padding:16px}header button{padding:8px}.slot{min-height:180px}}
-#output{justify-content:flex-start}#ratio{width:100%}#output small{overflow-wrap:anywhere}.tray{display:flex;gap:8px;overflow:auto;padding:4px 2px}.tray:empty{display:none}.tray button{padding:2px;flex:none}.tray img{display:block;width:54px;height:50px;object-fit:cover;border-radius:7px}summary{cursor:pointer;font-weight:bold;color:#655f78;margin-bottom:6px}#output{gap:11px}.col{min-width:0}.tray button.on{border:2px solid #805ce9}main{grid-template-columns:1fr 1.26fr;max-width:1150px}header{max-width:1150px}#connectRepo input{display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:7px 0}#syncNote{display:block;margin:8px 0;overflow-wrap:anywhere}#output{flex:0}#output select{margin:0}</style>
+#output{justify-content:flex-start}#ratio{width:100%}#output small{overflow-wrap:anywhere}.tray{display:flex;gap:8px;overflow:auto;padding:4px 2px}.tray:empty{display:none}.tray button{padding:2px;flex:none}.tray img{display:block;width:54px;height:50px;object-fit:cover;border-radius:7px}summary{cursor:pointer;font-weight:bold;color:#655f78;margin-bottom:6px}#output{gap:11px}.col{min-width:0}.tray button.on{border:2px solid #805ce9}main{grid-template-columns:1fr 1.26fr;max-width:1150px}header{max-width:1150px}#connectRepo input{display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:7px 0}#syncNote{display:block;margin:8px 0;overflow-wrap:anywhere}#output{flex:0}#output select{margin:0}#character{border-top:1px solid #eeeaf6;padding-top:12px}#character summary{color:#6842c7}#character textarea{margin-top:8px}#promptNote{display:block;margin:8px 0}#promptKey,#publishLook{display:block;width:100%;padding:11px;border-radius:10px;border:1px solid #e4e1ed}#publishLook{background:#7451df;color:white;margin-top:8px}</style>
 <svg width="0" height="0" style="position:absolute"><defs>
 <g id="wing"><path fill="#7553df" d="M0 0C-35-73-101-86-76-25Q-67-5-39 1C-98 31-31 91 0 9Z"/><path fill="#ae90ff" d="M-6-4Q-42-55-70-55Q-65-19-6-4"/><path fill="#ffc5db" d="M-6 8Q-57 12-44 38Q-24 55-6 8"/><circle cx="-60" cy="-23" r="5" fill="#fff"/></g>
 <g id="fly"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/><path stroke="#392863" fill="none" stroke-width="3" d="M-15-37Q0-31 0-10Q2-31 15-37"/><ellipse rx="5" ry="21" fill="#37255d"/></g></defs></svg>
-<header><svg width="40" height="40" viewBox="-90 -90 180 180"><use href="#fly"/></svg><strong>Nabi Studio</strong><span class="end" id="status">로컬 저장</span><button onclick="help.showModal()">사용법</button></header>
+<header><svg width="40" height="40" viewBox="-90 -90 180 180"><use href="#fly"/></svg><strong>Nabi Studio</strong></header>
 <main><div class="col">
 <section><h2><b>A</b>나비 레퍼런스 <small class="end"><span id="aMode">항상 참조</span></small></h2><div class="slot active" id="A"></div><div class="tray" id="trayA"></div><div class="row"><small class="wide" id="syncNote" role="status">imgbox 불러오는 중…</small><button onclick="reloadBox()">새로고침</button></div><details id="settings"><summary>GitHub · 사진 추가 및 삭제 설정</summary><div id="connectRepo"><p><strong style="font: bold 14px Arial;color:#ab3535">공개 저장소입니다. 연결 후 추가한 A 사진은 누구나 볼 수 있으며 삭제해도 커밋 기록에 남습니다.</strong><br> 해당 저장소에만 Contents 읽기·쓰기 권한이 있는 세부 권한 토큰을 사용하세요. 토큰은 새로고침하면 사라집니다.</p>
 <input id="repoName" value="jeongsonghwa/nabi-studio" readonly aria-label="GitHub 저장소">
 <input id="repoToken" type="password" autocomplete="off" placeholder="GitHub 토큰" aria-label="GitHub 토큰">
 <button onclick="connectRepoNow()">연결하고 A 사진 공개 커밋 켜기</button></div>
 <button hidden id="disconnect">연결 해제</button><p>조회는 로그인 없이 가능해요. 연결 중에는 추가와 삭제가 imgbox에 공개 커밋돼요. 새로고침하면 쓰기 권한이 해제돼요.</p></details>
-<textarea id="look" placeholder="나비의 모양, 색감, 꼭 유지할 특징을 적어 주세요."></textarea></section>
+<details id="character"><summary>나비 기본 프롬프트</summary>
+<textarea id="look" aria-label="나비 기본 프롬프트" rows="12" maxlength="5000"></textarea>
+<small id="promptNote" role="status"></small>
+<div class="bar"><button id="resetLook">기본값 복원</button><button id="undoLook">저장소 버전 사용</button></div>
+<p>수정한 내용은 생성 자료에 바로 반영돼요. 커밋하면 prompt.txt에 공개되며 이전 버전도 기록에 남아요.</p>
+<input id="promptKey" type="password" autocomplete="off" placeholder="GitHub 토큰 · 사진 연결 시 생략" aria-label="프롬프트 커밋용 GitHub 토큰">
+<button id="publishLook" disabled>프롬프트 공개 커밋</button></details></section>
 <section><h2><b>B</b>배경과 소품</h2><div class="slot" id="B"></div><div class="tray" id="trayB"></div><textarea id="scene" placeholder="배경에서 살릴 요소나 소품을 적어 주세요."></textarea></section></div>
 <div class="col"><section><h2><b>C</b>구도 스케치<button class="end" onclick="undo()">↶ 실행 취소</button><button onclick="clearBoard()">지우기</button></h2>
 <div class="bar" id="pens"><button id="eraser" onclick="pen('erase',this)">지우개</button><input type="range" min="2" max="45" value="6" id="size" aria-label="선 굵기"><button class="end" onclick="pick('C')">사진</button><button onclick="copyPic(sketch())">복사</button></div>
@@ -22,7 +28,7 @@
 <section id="output"><h2>생성 자료</h2><select id="ratio" class="end" aria-label="생성 비율"><option value="1920x1080">가로 16:9 · 1920 × 1080</option><option value="1080x1920" selected>틱톡 9:16 · 1080 × 1920</option><option value="1024x1024">정사각형 1:1</option><option value="1536x1024">가로 3:2</option><option value="1024x1536">세로 2:3</option></select><button class="primary" id="generate" onclick="shareSheet()">✦ 생성 자료 복사</button>
 <small>ChatGPT에 붙여넣고 전송하세요.</small></section></div></main>
 <footer><small>사진 칸을 선택하고 Ctrl / ⌘ + V로 붙여넣거나 파일을 끌어 놓으세요.</small></footer>
-<dialog id="help"><h2>나비 작업실 사용법</h2><p>A에 등록한 나비 사진은 모두 요청서에 들어가요. B는 선택한 배경 한 장만 사용해요. 아래 작은 사진을 눌러 다시 꺼낼 수 있어요.</p><p>생성 자료를 복사해 ChatGPT에 붙여넣고 “이대로 그려 줘”라고 보내세요. 복사가 막히면 내려받은 PNG를 첨부하세요.</p><p>GitHub 연결 중에는 A 사진만 자동 커밋돼요. 연결을 끊으면 브라우저 보관함으로 돌아와요.</p><p>연결하지 않은 자료는 이 브라우저에만 보관돼요. 중요한 원본은 따로 저장하세요.</p><button onclick="help.close()">닫기</button></dialog><div hidden id="toast"></div><input hidden type="file" accept="image/*" id="file">
+<div hidden id="toast"></div><input hidden type="file" accept="image/*" id="file">
 <script>
 // Only the explicitly connected public repository is writable.
 let remote=null,busy=false,files=new Map(),available=false
@@ -123,13 +129,92 @@ const albums={A:[],B:[],E:[]}
 const $=id=>document.getElementById(id),pics={},ctx=pad.getContext('2d'),historyList=[],fields=[look,scene,story,ratio]
 let active='A',db,timer,ink='#302d43',drawing=false,ready=false
 function msg(s){toast.innerText=s;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,3500)}
-function save(){if(!db)return;let tx=db.transaction('work','readwrite');tx.objectStore('work').put({...pics,A:undefined,albums:{...albums,A:[]},verticalDefault:true,C:pad.toDataURL(),blank:!hint.hidden,values:fields.map(e=>e.value)},1);tx.oncomplete=()=>$('status').innerText='자동 저장됨';tx.onabort=()=> $('status').innerText='저장 실패'}
+function save(){if(!db)return;let tx=db.transaction('work','readwrite');tx.objectStore('work').put({...pics,A:undefined,albums:{...albums,A:[]},verticalDefault:true,C:pad.toDataURL(),blank:!hint.hidden,promptV2:true,values:fields.map(e=>e===look?'':e.value)},1);tx.onabort=()=>msg('브라우저 저장 실패')}
 function decode(src){let i=new Image;i.src=src;return i.decode().then(()=>i)}
 let req=indexedDB.open('nabiStudio',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('work')
-req.onerror=()=>$('status').innerText='저장 불가'
-req.onsuccess=()=>{db=req.result;db.transaction('work').objectStore('work').get(1).onsuccess=async e=>{let s=e.target.result;if(!s)return;albums.B=s.albums?.B||[];pics.E=s.E;fields.forEach((f,i)=>f.value=f===ratio&&!s.verticalDefault?'1080x1920':s.values[i]);pics.B=s.B;render('B');ctx.drawImage(await decode(s.C),0,0);hint.hidden=!s.blank}}
-fields.forEach(f=>f.oninput=save)
+req.onerror=()=>msg('브라우저 저장 불가')
+req.onsuccess=()=>{db=req.result;db.transaction('work').objectStore('work').get(1).onsuccess=async e=>{let s=e.target.result;if(!s)return;albums.B=s.albums?.B||[];pics.E=s.E;if(!s.promptV2&&s.values[0]?.trim()&&!draft){look.value=s.values[0];editLook()}fields.forEach((f,i)=>i>0&&(f.value=f===ratio&&!s.verticalDefault?'1080x1920':s.values[i]));pics.B=s.B;render('B');ctx.drawImage(await decode(s.C),0,0);hint.hidden=!s.blank}}
+fields.slice(1).forEach(f=>f.oninput=save)
+const builtIn=`나비(Nabi)는 의인화된 아기 고양이 캐릭터다.
+
+[외형]
+연한 살구빛이 감도는 크림색 털과 부드럽고 촘촘한 솜털 질감.
+크고 동그란 얼굴, 통통한 볼, 얼굴에 비해 작은 삼각형 귀.
+크고 동그란 검은 동공과 황금빛 홍채, 자연스러운 눈의 빛 반사.
+아주 작은 연분홍색 코, 짧은 주둥이와 작은 입, 가늘고 자연스러운 흰 수염.
+화면 기준 왼쪽 귀에 노란 꽃술이 있는 흰색 데이지 꽃핀 한 개.
+
+[체형]
+머리가 크고 몸이 작은 약 2~2.5등신의 둥글고 통통한 아기 체형.
+짧고 귀여운 팔다리, 사람 손가락이 없는 둥근 고양이 앞발, 풍성하고 부드러운 꼬리.
+
+[기본 의상]
+아이보리색 반팔 니트, 따뜻한 주황색 멜빵 원피스, 어깨끈에 둥근 금색 단추 두 개.
+상황 설명에서 다른 의상을 지정하면 그에 맞게 변경한다.
+
+[렌더링 스타일]
+고품질 시네마틱 3D 캐릭터. 실제 털처럼 섬세한 모질 표현.
+부드럽고 자연스러운 조명과 그림자, 따뜻하고 사랑스러운 분위기.
+입체적이고 생동감 있는 표정, 현실적인 공간과 자연스럽게 어우러지는 캐릭터.
+
+[일관성 유지 · 최우선]
+A의 모든 참고 이미지는 동일한 나비다. 얼굴형, 눈, 코, 털 색상, 머리와 몸의 비율, 꽃핀 위치를 유지한다.
+표정, 자세, 시선은 상황에 맞게 자연스럽게 변경한다.
+
+[금지사항]
+성묘처럼 길어진 얼굴과 몸, 지나치게 긴 팔다리, 사람 손과 손가락, 여분의 팔다리나 신체 변형,
+임의의 털 무늬나 색상 변경, 평면 2D 만화 스타일, 플라스틱 같은 피부, 불필요한 텍스트·로고·워터마크.`
+const draftKey='nabi-studio:look:v2',promptPath='/contents/prompt.txt'
+let baseline=builtIn,revision=null,draft=null,loading=true,verified=false
+try{draft=JSON.parse(localStorage.getItem(draftKey))}catch{}
+look.value=draft?.text??builtIn
+function noteLook(){
+ const conflict=draft&&draft.base!==revision&&verified
+ $('promptNote').textContent=loading?'저장소 확인 중…':!verified?'저장소 확인 실패 · 현재 내용 사용 중. 새로고침해 주세요.':conflict?'저장소가 변경됐어요. 초안을 복사한 뒤 저장소 버전을 확인하세요.':draft?'이 브라우저의 초안 사용 중':revision?'GitHub 버전 사용 중':'내장 기본값 사용 중'
+ $('publishLook').disabled=loading||conflict||!look.value.trim()||!verified||(!draft&&!!revision)
+}
+function editLook(){
+ draft=look.value===baseline&&verified?null:{text:look.value,base:draft?draft.base:revision}
+ try{if(draft)localStorage.setItem(draftKey,JSON.stringify(draft));else localStorage.removeItem(draftKey)}catch{msg('초안을 저장할 수 없어요.')}
+ noteLook()
+}
+look.oninput=editLook
+$('resetLook').onclick=()=>{if(confirm('현재 편집 내용을 내장 기본값으로 바꿀까요?')){look.value=builtIn;editLook()}}
+$('undoLook').onclick=()=>{if(verified&&confirm('이 브라우저의 초안을 버릴까요?')){look.value=baseline;editLook()}}
+async function loadLook(){
+ try{
+ const data=await github(publicRepo,promptPath,'GET',undefined,true)
+ if(!Array.isArray(data)){
+ const text=new TextDecoder().decode(Uint8Array.from(atob(data.content),v=>v.charCodeAt(0)))
+ if(!text.trim())throw Error()
+ baseline=text;revision=data.sha
+ }
+ verified=true
+ if(!draft)look.value=baseline
+ if(look.value===baseline)editLook()
+ }catch{msg('프롬프트 조회 실패 · 브라우저의 내용을 사용해요.')}
+ finally{loading=false;noteLook()}
+}
+noteLook()
+loadLook()
+$('publishLook').onclick=async()=>{
+ const repo={...publicRepo,token:$('promptKey').value.trim()||remote?.token}
+ $('promptKey').value=''
+ if(!repo.token)return msg('이 저장소에 Contents 읽기·쓰기 권한이 있는 토큰을 입력하세요.')
+ const text=look.value
+ if(!confirm('jeongsonghwa/nabi-studio의 prompt.txt에 이 프롬프트를 공개 커밋할까요?'))return
+ loading=true;noteLook()
+ try{
+ await checkRepo(repo)
+ const content=btoa(Array.from(new TextEncoder().encode(text),v=>String.fromCharCode(v)).join(''))
+ const data=await github(repo,promptPath,'PUT',{message:'Update Nabi character prompt',content,branch:repo.branch,...(revision?{sha:revision}:{})})
+ revision=data.content.sha;baseline=text
+ draft=null;editLook()
+ msg('prompt.txt 커밋 완료')
+ }catch(e){msg(e.message)}
+ finally{loading=false;noteLook()}
+}
 function focusBox(k){active=k;pad.style.outline=k==="C"?"2px solid #ab90f5":"";for(let j of 'AB')$(j).classList.toggle('active',j===k)}
 function pick(k){
  if(k==='A'&&!remote)return needAccess()
@@ -222,6 +307,7 @@ async function sheet(){
  return new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(Error('자료 생성 실패'))))
 }
 async function shareSheet(){
+ if(loading)return msg('프롬프트 확인 후 다시 눌러 주세요.')
  if(!available)return msg('imgbox를 먼저 새로고침하세요.')
  generate.disabled=true
  const image=sheet()
@@ -238,4 +324,5 @@ async function shareSheet(){
  }catch(e){msg(e.message)}finally{generate.disabled=false}
 }
 </script></html>
+
 
