@@ -1,24 +1,16 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nabi Studio · 나비 작업실</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5fa;color:#292639;font:14px Arial,sans-serif;word-break:keep-all}header,main{max-width:1460px;margin:auto;padding:0 4vw}header,.row,h2,.bar{display:flex;align-items:center;gap:9px}header{height:88px}strong{font: bold 28px Georgia;letter-spacing:-1px}small,p,#status{color:#78758a;font-size:13px;line-height:1.6}.end{margin-left:auto}button,select{border:1px solid #e4e1ed;background:white;border-radius:10px;padding:10px 13px;color:inherit;font:bold 13px Arial;cursor:pointer}button:hover,select:hover,.on{color:#6945db;border-color:#9375ec;background:#f3efff}button:disabled{opacity:.45;cursor:default}main{display:grid;grid-template-columns:1fr 1.32fr 1.15fr;gap:18px;padding-bottom:36px}.col{display:flex;flex-direction:column;gap:18px}section,dialog{background:white;border:1px solid #e9e7ef;padding:21px;border-radius:20px;box-shadow:0 4px 12px #33285805;min-width:0}section{display:flex;flex-direction:column;gap:14px;flex:auto}h2{margin:0;font-size:17px;letter-spacing:-.6px}b{background:#eee9ff;color:#7351da;font:bold 14px Arial;padding:6px 9px;border-radius:9px}textarea{resize:vertical;width:100%;border:1px solid #e8e6ef;background:#fbfbfd;border-radius:11px;font:14px/1.65 Arial;padding:12px;color:inherit;min-height:90px}textarea:focus{outline:2px solid #bbabfa}textarea::placeholder{color:#9692a6}.slot{position:relative;display:grid;place-items:center;text-align:center;cursor:pointer;border-radius:14px;border:1.5px dashed #d5cfe5;background:#faf9fd;flex:1;min-height:138px;overflow:hidden;color:#655f78;line-height:1.9}.slot.active{border-color:#8968eb;background-color:#f7f4ff}.slot img{position:absolute;width:100%;height:100%;object-fit:contain}.slot svg{display:block;margin:0 auto 8px}.tools{display:flex;gap:5px;flex-wrap:wrap}.tools button{padding:7px 10px}.board{position:relative}canvas{display:block;width:100%;aspect-ratio:1.2;touch-action:none;cursor:crosshair;background:radial-gradient(#dad6e7 .9px,transparent 1px) 0 0/16px 16px;border:1px solid #e6e3ed;border-radius:13px}.board span{position:absolute;top:48%;width:100%;text-align:center;color:#918da4;pointer-events:none}.bar{flex-wrap:wrap}.dot{padding:0;width:21px;height:21px;border:3px solid white;border-radius:50%}.dot.on{box-shadow:0 0 0 1.5px #9992aa}.primary{background:#7451df;color:white;border:0;font-size:16px;padding:16px}.primary:hover{background:#6340c8;color:white}.wide{flex:1}dialog{max-width:min(440px,94vw);line-height:1.7}dialog::backdrop{background:#20193755}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#302b43;color:white;padding:13px 20px;border-radius:14px;z-index:5}#status:before{content:'● ';color:#5aba98}input[type=range]{accent-color:#7451df;width:72px}footer{text-align:center;padding-bottom:26px} @media(max-width:1050px){main{grid-template-columns:1fr 1.2fr}#output{grid-column:1/-1}}@media(max-width:720px){main{display:flex;flex-direction:column}header{height:76px}strong{font-size:21px}#status{font-size:11px}section{padding:16px}header button{padding:8px}.slot{min-height:180px}}
-#output{justify-content:flex-start}#ratio{width:100%}#output small{overflow-wrap:anywhere}.tray{display:flex;gap:8px;overflow:auto;padding:4px 2px}.tray:empty{display:none}.tray button{padding:2px;flex:none}.tray img{display:block;width:54px;height:50px;object-fit:cover;border-radius:7px}summary{cursor:pointer;font-weight:bold;color:#655f78;margin-bottom:6px}#output{gap:11px}.col{min-width:0}.tray button.on{border:2px solid #805ce9}main{grid-template-columns:1fr 1.26fr;max-width:1150px}header{max-width:1150px}#connectRepo input{display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:7px 0}#syncNote{display:block;margin:8px 0;overflow-wrap:anywhere}#output{flex:0}#output select{margin:0}#character{border-top:1px solid #eeeaf6;padding-top:12px}#character summary{color:#6842c7}#character textarea{margin-top:8px}#promptNote{display:block;margin:8px 0}#promptKey,#publishLook{display:block;width:100%;padding:11px;border-radius:10px;border:1px solid #e4e1ed}#publishLook{background:#7451df;color:white;margin-top:8px}</style>
+#output{justify-content:flex-start}#ratio{width:100%}#output small{overflow-wrap:anywhere}.tray{display:flex;gap:8px;overflow:auto;padding:4px 2px}.tray:empty{display:none}.tray button{padding:2px;flex:none}.tray img{display:block;width:54px;height:50px;object-fit:cover;border-radius:7px}summary{cursor:pointer;font-weight:bold;color:#655f78;margin-bottom:6px}#output{gap:11px}.col{min-width:0}.tray button.on{border:2px solid #805ce9}main{grid-template-columns:1fr 1.26fr;max-width:1150px}header{max-width:1150px}#syncNote{display:block;margin:8px 0;overflow-wrap:anywhere}#output{flex:0}#output select{margin:0}#character{border-top:1px solid #eeeaf6;padding-top:12px}#character summary{color:#6842c7}#character textarea{margin-top:8px}#promptNote{display:block;margin:8px 0}</style>
 <svg width="0" height="0" style="position:absolute"><defs>
 <g id="wing"><path fill="#7553df" d="M0 0C-35-73-101-86-76-25Q-67-5-39 1C-98 31-31 91 0 9Z"/><path fill="#ae90ff" d="M-6-4Q-42-55-70-55Q-65-19-6-4"/><path fill="#ffc5db" d="M-6 8Q-57 12-44 38Q-24 55-6 8"/><circle cx="-60" cy="-23" r="5" fill="#fff"/></g>
 <g id="fly"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/><path stroke="#392863" fill="none" stroke-width="3" d="M-15-37Q0-31 0-10Q2-31 15-37"/><ellipse rx="5" ry="21" fill="#37255d"/></g></defs></svg>
 <header><svg width="40" height="40" viewBox="-90 -90 180 180"><use href="#fly"/></svg><strong>Nabi Studio</strong></header>
 <main><div class="col">
-<section><h2><b>A</b>나비 레퍼런스 <small class="end"><span id="aMode">항상 참조</span></small></h2><div class="slot active" id="A"></div><div class="tray" id="trayA"></div><div class="row"><small class="wide" id="syncNote" role="status">imgbox 불러오는 중…</small><button onclick="reloadBox()">새로고침</button></div><details id="settings"><summary>GitHub · 사진 추가 및 삭제 설정</summary><div id="connectRepo"><p><strong style="font: bold 14px Arial;color:#ab3535">공개 저장소입니다. 연결 후 추가한 A 사진은 누구나 볼 수 있으며 삭제해도 커밋 기록에 남습니다.</strong><br> 해당 저장소에만 Contents 읽기·쓰기 권한이 있는 세부 권한 토큰을 사용하세요. 토큰은 새로고침하면 사라집니다.</p>
-<input id="repoName" value="jeongsonghwa/nabi-studio" readonly aria-label="GitHub 저장소">
-<input id="repoToken" type="password" autocomplete="off" placeholder="GitHub 토큰" aria-label="GitHub 토큰">
-<button onclick="connectRepoNow()">연결하고 A 사진 공개 커밋 켜기</button></div>
-<button hidden id="disconnect">연결 해제</button><p>조회는 로그인 없이 가능해요. 연결 중에는 추가와 삭제가 imgbox에 공개 커밋돼요. 새로고침하면 쓰기 권한이 해제돼요.</p></details>
-<details id="character"><summary>나비 기본 프롬프트</summary>
+<section><h2><b>A</b>나비 레퍼런스 <small class="end"><span id="aMode">항상 참조</span></small></h2><div class="slot active" id="A"></div><div class="tray" id="trayA"></div><div class="row"><small class="wide" id="syncNote" role="status">imgbox 불러오는 중…</small><button onclick="reloadBox()">새로고침</button></div><small>여기서 추가한 사진은 이 브라우저에만 저장돼요. 고정 사진은 <a href="https://github.com/jeongsonghwa/nabi-studio/tree/main/imgbox" target="_blank" rel="noopener">imgbox 폴더</a>에서 관리하세요.</small><details id="character"><summary>나비 기본 프롬프트</summary>
 <textarea id="look" aria-label="나비 기본 프롬프트" rows="12" maxlength="5000"></textarea>
 <small id="promptNote" role="status"></small>
-<div class="bar"><button id="resetLook">기본값 복원</button><button id="undoLook">저장소 버전 사용</button></div>
-<p>수정한 내용은 생성 자료에 바로 반영돼요. 커밋하면 prompt.txt에 공개되며 이전 버전도 기록에 남아요.</p>
-<input id="promptKey" type="password" autocomplete="off" placeholder="GitHub 토큰 · 사진 연결 시 생략" aria-label="프롬프트 커밋용 GitHub 토큰">
-<button id="publishLook" disabled>프롬프트 공개 커밋</button></details></section>
+<div class="bar"><button id="resetLook">기본값 복원</button></div></details></section>
 <section><h2><b>B</b>배경과 소품</h2><div class="slot" id="B"></div><div class="tray" id="trayB"></div><textarea id="scene" placeholder="배경에서 살릴 요소나 소품을 적어 주세요."></textarea></section></div>
 <div class="col"><section><h2><b>C</b>구도 스케치<button class="end" onclick="undo()">↶ 실행 취소</button><button onclick="clearBoard()">지우기</button></h2>
 <div class="bar" id="pens"><button id="eraser" onclick="pen('erase',this)">지우개</button><input type="range" min="2" max="45" value="6" id="size" aria-label="선 굵기"><button class="end" onclick="pick('C')">사진</button><button onclick="copyPic(sketch())">복사</button></div>
@@ -30,27 +22,8 @@
 <footer><small>사진 칸을 선택하고 Ctrl / ⌘ + V로 붙여넣거나 파일을 끌어 놓으세요.</small></footer>
 <div hidden id="toast"></div><input hidden type="file" accept="image/*" id="file">
 <script>
-// Only the explicitly connected public repository is writable.
-let remote=null,busy=false,files=new Map(),available=false
+let busy=false,files=new Map(),available=false,extras=[]
 const publicRepo={name:'jeongsonghwa/nabi-studio'}
-const folder='contents/imgbox'
-async function github(repo,path='',method='GET',body,missing=false){
- const response=await fetch('https://api.github.com/repos/'+repo.name+path,{
-  method,cache:'no-store',redirect:'error',
-  headers:{...(repo.token?{Authorization:'Bearer '+repo.token}:{}),Accept:'application/vnd.github+json','Content-Type':'application/json'},
-  body:body?JSON.stringify(body):undefined
- })
- if(missing&&response.status===404)return []
- if(!response.ok)throw Error('GitHub '+response.status+' · 권한과 저장소를 확인하고 다시 연결하세요.')
- return response.json()
-}
-async function checkRepo(repo){
- const data=await github(repo)
- if(data.private||String(data.id)!=="1516060269"||!data.permissions?.push||data.full_name.toLowerCase()!==repo.name.toLowerCase())throw Error('nabi-studio 공개 저장소 쓰기 권한을 확인하세요.')
- if(repo.id&&(data.id!==repo.id||data.default_branch!==repo.branch))throw Error('저장소 변경 감지 · 다시 연결하세요.')
- repo.id=data.id
- repo.branch=data.default_branch
-}
 async function runSync(action){
  if(busy)return msg('동기화 중이에요.')
  busy=true
@@ -63,15 +36,15 @@ async function runSync(action){
  finally{busy=false;$('generate').disabled=false}
 }
 function displayBox(selection){
- albums.A=[...files.keys()]
- pics.A=files.has(selection)?selection:albums.A[0]
+ albums.A=[...files.keys(),...extras]
+ pics.A=albums.A.includes(selection)?selection:albums.A[0]
  render('A')
- $('aMode').textContent=remote?'공개 커밋 켜짐':'imgbox · 항상 참조'
- $('connectRepo').hidden=!!remote
- $('disconnect').hidden=!remote
+ $('aMode').textContent='imgbox · 항상 참조'
 }
 async function readBox(repo){
- const entries=await github(repo,'/'+folder,'GET',undefined,true)
+ const res=await fetch('https://api.github.com/repos/'+repo.name+'/contents/imgbox',{cache:'no-store'})
+ if(!res.ok)throw Error('imgbox 조회 실패 · '+res.status)
+ const entries=await res.json()
  if(!Array.isArray(entries))throw Error('imgbox가 파일이에요. 폴더로 바꿔 주세요.')
  const images=entries.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif|avif)$/i.test(f.name))
  images.sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))
@@ -89,52 +62,19 @@ async function readBox(repo){
  available=true
  displayBox(loaded.find(([,f])=>f.name===selected)?.[0])
 }
-function reloadBox(){return runSync(()=>readBox(remote||publicRepo))}
-function connectRepoNow(){return runSync(async()=>{
- const repo={...publicRepo,token:$('repoToken').value.trim()}
- $('repoToken').value=''
- if(!repo.token)throw Error('토큰을 입력하세요.')
- await checkRepo(repo)
- await readBox(repo)
- remote=repo
- displayBox(pics.A)
-})}
-async function addRemote(src){
- await checkRepo(remote)
- const entries=await github(remote,'/'+folder,'GET',undefined,true)
- if(!Array.isArray(entries))throw Error('imgbox 폴더가 필요해요.')
- const n=1+Math.max(0,...entries.map(f=>Number(f.name.match(/^(\d+)\./)?.[1]||0)))
- if(!Number.isSafeInteger(n))throw Error('숫자 파일명을 확인하세요.')
- const name=n+'.png'
- const result=await github(remote,'/'+folder+'/'+name,'PUT',{
-  message:'Add imgbox/'+name,branch:remote.branch,content:src.split(',')[1]})
- const url=URL.createObjectURL(await (await fetch(src)).blob())
- files.set(url,{name,sha:result.content.sha})
- files=new Map([...files].sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko',{numeric:true})))
- displayBox(url)
-}
-function deleteRemote(src){return runSync(async()=>{
- const {name,sha}=files.get(src)
- await checkRepo(remote)
- await github(remote,'/'+folder+'/'+encodeURIComponent(name),'DELETE',{message:'Remove imgbox/'+name,sha,branch:remote.branch})
- files.delete(src)
- URL.revokeObjectURL(src)
- displayBox()
-})}
-document.getElementById('disconnect').onclick=()=>{if(!busy){remote=null;displayBox(pics.A)}}
-function needAccess(){$('settings').open=true;msg('GitHub에 직접 업로드하거나 사진 추가 및 삭제 설정을 열어 연결하세요.')}
+function reloadBox(){return runSync(()=>readBox(publicRepo))}
 window.addEventListener('DOMContentLoaded',reloadBox)
 </script><script>
 const albums={A:[],B:[],E:[]}
 const $=id=>document.getElementById(id),pics={},ctx=pad.getContext('2d'),historyList=[],fields=[look,scene,story,ratio]
 let active='A',db,timer,ink='#302d43',drawing=false,ready=false
 function msg(s){toast.innerText=s;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,3500)}
-function save(){if(!db)return;let tx=db.transaction('work','readwrite');tx.objectStore('work').put({...pics,A:undefined,albums:{...albums,A:[]},verticalDefault:true,C:pad.toDataURL(),blank:!hint.hidden,promptV2:true,values:fields.map(e=>e===look?'':e.value)},1);tx.onabort=()=>msg('브라우저 저장 실패')}
+function save(){if(!db)return;let tx=db.transaction('work','readwrite');tx.objectStore('work').put({...pics,A:undefined,albums:{...albums,A:[]},extras,verticalDefault:true,C:pad.toDataURL(),blank:!hint.hidden,promptV2:true,values:fields.map(e=>e===look?'':e.value)},1);tx.onabort=()=>msg('브라우저 저장 실패')}
 function decode(src){let i=new Image;i.src=src;return i.decode().then(()=>i)}
 let req=indexedDB.open('nabiStudio',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('work')
 req.onerror=()=>msg('브라우저 저장 불가')
-req.onsuccess=()=>{db=req.result;db.transaction('work').objectStore('work').get(1).onsuccess=async e=>{let s=e.target.result;if(!s)return;albums.B=s.albums?.B||[];pics.E=s.E;if(!s.promptV2&&s.values[0]?.trim()&&!draft){look.value=s.values[0];editLook()}fields.forEach((f,i)=>i>0&&(f.value=f===ratio&&!s.verticalDefault?'1080x1920':s.values[i]));pics.B=s.B;render('B');ctx.drawImage(await decode(s.C),0,0);hint.hidden=!s.blank}}
+req.onsuccess=()=>{db=req.result;db.transaction('work').objectStore('work').get(1).onsuccess=async e=>{let s=e.target.result;if(!s)return;extras=s.extras||[];displayBox(pics.A);albums.B=s.albums?.B||[];pics.E=s.E;if(!s.promptV2&&s.values[0]?.trim()&&!draft){look.value=s.values[0];editLook()}fields.forEach((f,i)=>i>0&&(f.value=f===ratio&&!s.verticalDefault?'1080x1920':s.values[i]));pics.B=s.B;render('B');ctx.drawImage(await decode(s.C),0,0);hint.hidden=!s.blank}}
 fields.slice(1).forEach(f=>f.oninput=save)
 const builtIn=`나비(Nabi)는 의인화된 아기 고양이 캐릭터다.
 
@@ -165,59 +105,24 @@ A의 모든 참고 이미지는 동일한 나비다. 얼굴형, 눈, 코, 털 �
 [금지사항]
 성묘처럼 길어진 얼굴과 몸, 지나치게 긴 팔다리, 사람 손과 손가락, 여분의 팔다리나 신체 변형,
 임의의 털 무늬나 색상 변경, 평면 2D 만화 스타일, 플라스틱 같은 피부, 불필요한 텍스트·로고·워터마크.`
-const draftKey='nabi-studio:look:v2',promptPath='/contents/prompt.txt'
-let baseline=builtIn,revision=null,draft=null,loading=true,verified=false
+const draftKey='nabi-studio:look:v2'
+let draft
 try{draft=JSON.parse(localStorage.getItem(draftKey))}catch{}
 look.value=draft?.text??builtIn
 function noteLook(){
- const conflict=draft&&draft.base!==revision&&verified
- $('promptNote').textContent=loading?'저장소 확인 중…':!verified?'저장소 확인 실패 · 현재 내용 사용 중. 새로고침해 주세요.':conflict?'저장소가 변경됐어요. 초안을 복사한 뒤 저장소 버전을 확인하세요.':draft?'이 브라우저의 초안 사용 중':revision?'GitHub 버전 사용 중':'내장 기본값 사용 중'
- $('publishLook').disabled=loading||conflict||!look.value.trim()||!verified||(!draft&&!!revision)
+ $('promptNote').textContent=look.value===builtIn?'내장 기본값 사용 중':'이 브라우저에서 수정한 프롬프트 사용 중'
 }
 function editLook(){
- draft=look.value===baseline&&verified?null:{text:look.value,base:draft?draft.base:revision}
- try{if(draft)localStorage.setItem(draftKey,JSON.stringify(draft));else localStorage.removeItem(draftKey)}catch{msg('초안을 저장할 수 없어요.')}
+ draft=look.value===builtIn?null:{text:look.value}
+ try{if(draft)localStorage.setItem(draftKey,JSON.stringify(draft));else localStorage.removeItem(draftKey)}catch{msg('프롬프트 저장 실패')}
  noteLook()
 }
 look.oninput=editLook
-$('resetLook').onclick=()=>{if(confirm('현재 편집 내용을 내장 기본값으로 바꿀까요?')){look.value=builtIn;editLook()}}
-$('undoLook').onclick=()=>{if(verified&&confirm('이 브라우저의 초안을 버릴까요?')){look.value=baseline;editLook()}}
-async function loadLook(){
- try{
- const data=await github(publicRepo,promptPath,'GET',undefined,true)
- if(!Array.isArray(data)){
- const text=new TextDecoder().decode(Uint8Array.from(atob(data.content),v=>v.charCodeAt(0)))
- if(!text.trim())throw Error()
- baseline=text;revision=data.sha
- }
- verified=true
- if(!draft)look.value=baseline
- if(look.value===baseline)editLook()
- }catch{msg('프롬프트 조회 실패 · 브라우저의 내용을 사용해요.')}
- finally{loading=false;noteLook()}
-}
+$('resetLook').onclick=()=>{if(confirm('수정한 내용을 지우고 기본값으로 복원할까요?')){look.value=builtIn;editLook();save()}}
 noteLook()
-loadLook()
-$('publishLook').onclick=async()=>{
- const repo={...publicRepo,token:$('promptKey').value.trim()||remote?.token}
- $('promptKey').value=''
- if(!repo.token)return msg('이 저장소에 Contents 읽기·쓰기 권한이 있는 토큰을 입력하세요.')
- const text=look.value
- if(!confirm('jeongsonghwa/nabi-studio의 prompt.txt에 이 프롬프트를 공개 커밋할까요?'))return
- loading=true;noteLook()
- try{
- await checkRepo(repo)
- const content=btoa(Array.from(new TextEncoder().encode(text),v=>String.fromCharCode(v)).join(''))
- const data=await github(repo,promptPath,'PUT',{message:'Update Nabi character prompt',content,branch:repo.branch,...(revision?{sha:revision}:{})})
- revision=data.content.sha;baseline=text
- draft=null;editLook()
- msg('prompt.txt 커밋 완료')
- }catch(e){msg(e.message)}
- finally{loading=false;noteLook()}
-}
 function focusBox(k){active=k;pad.style.outline=k==="C"?"2px solid #ab90f5":"";for(let j of 'AB')$(j).classList.toggle('active',j===k)}
 function pick(k){
- if(k==='A'&&!remote)return needAccess()
+
  focusBox(k)
  file.value=''
  file.onchange=()=>{focusBox(k);put(k,file.files[0])}
@@ -227,11 +132,13 @@ for(const k of 'AB'){
  const section=$(k).closest('section')
  for(const event of ['pointerdown','focusin'])section.addEventListener(event,()=>focusBox(k),true)
 }
-async function put(k,f){if(!f)return;const targetRepo=remote;let url=URL.createObjectURL(f);try{let i=await decode(url)
+async function put(k,f){if(!f)return;let url=URL.createObjectURL(f);try{let i=await decode(url)
 if(k==='C'){clearBoard();ctx.globalCompositeOperation='source-over';let scale=Math.min(1200/i.width,1000/i.height);ctx.drawImage(i,(1200-i.width*scale)/2,(1000-i.height*scale)/2,i.width*scale,i.height*scale);hint.hidden=true;save();return}
-let c=document.createElement('canvas'),r=Math.min(1,4096/Math.max(i.width,i.height));c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);if(k==='A'&&(busy||targetRepo!==remote))return msg('동기화 후 다시 시도하세요.')
-if(k==='A'&&!remote)return needAccess()
-if(k==='A'&&remote)return runSync(()=>addRemote(c.toDataURL()))
+let c=document.createElement('canvas'),r=Math.min(1,4096/Math.max(i.width,i.height));c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);if(k==='A'){
+ const url=c.toDataURL()
+ if(!extras.includes(url))extras.push(url)
+ displayBox(url);save();return
+}
 pics[k]=c.toDataURL();render(k);save()}catch{msg('읽을 수 없는 이미지예요')}finally{URL.revokeObjectURL(url)}}
 document.onpaste=e=>{let f=Array.from(e.clipboardData.files).find(f=>f.type.startsWith('image'));if(f){e.preventDefault();put(active,f)}}
 function album(k){
@@ -241,19 +148,18 @@ function album(k){
  for(const [idx,url] of list.entries()){
  let b=document.createElement('button'),i=new Image()
  i.src=url;i.alt=k+' '+(idx+1);b.append(i)
- b.title=k==='A'?files.get(url).name:'이 사진 선택'
- if(k==='A')b.append('A'+(idx+1))
+ b.title=k==='A'?files.get(url)?.name||'이 브라우저에만 저장됨':'이 사진 선택'
+ if(k==='A')b.append('A'+(idx+1)+(files.has(url)?'':' · 내 사진'))
  if(url===src)b.className='on'
  b.onclick=()=>{pics[k]=url;render(k);focusBox(k);save()}
  tray.append(b)
  }
 }
 function removePic(k){
- if(k==='A'&&busy)return
- if(k==='A'&&!remote)return needAccess()
- if(k==='A'&&remote){
-  if(confirm('imgbox/'+files.get(pics.A).name+' 사진을 삭제하고 커밋할까요?'))return deleteRemote(pics.A)
-  return
+ if(k==='A'){
+ if(files.has(pics.A))return msg('고정 사진은 imgbox 폴더에서 관리하세요.')
+ if(confirm('내 브라우저에서 이 사진을 삭제할까요?')){extras=extras.filter(x=>x!==pics.A);displayBox();save()}
+ return
  }
  if(!confirm('이 사진을 보관함에서도 삭제할까요?'))return
  albums[k]=albums[k].filter(v=>v!==pics[k])
@@ -264,7 +170,7 @@ el.innerHTML=pics[k]?'<img alt="'+k+'">':`<div><svg width="32" height="32" viewB
 if(pics[k]){
  let img=el.firstChild
  img.src=pics[k]
-}let t=$(k+'tools')||document.createElement('div');t.id=k+'tools';t.className='tools';el.after(t);t.hidden=false;t.style.display=pics[k]?'flex':'none';t.innerHTML=`<button onclick="pick('${k}')">${pics[k]?'＋ 추가':'불러오기'}</button>`+(pics[k]?`<button onclick="copyPic(pics.${k})">복사</button><button onclick="removePic('${k}')">삭제</button><button class="wide" onclick="download(pics.${k},'${k}')">↓ 저장</button>`:'');}
+}let t=$(k+'tools')||document.createElement('div');t.id=k+'tools';t.className='tools';el.after(t);t.hidden=false;t.style.display=pics[k]?'flex':'none';t.innerHTML=`<button onclick="pick('${k}')">${pics[k]?'＋ 추가':'불러오기'}</button>`+(pics[k]?`<button onclick="copyPic(pics.${k})">복사</button><button onclick="removePic('${k}')">삭제</button><button class="wide" onclick="download(pics.${k},'${k}')">↓ 저장</button>`:'');if(k==='A'&&files.has(pics.A))t.children[2].remove()}
 for(let k of 'AB')render(k)
 function download(src,k){let a=document.createElement('a');a.href=src;a.download=files.get(src)?.name||'Nabi-'+k+'.png';a.click()}
 async function copyPic(src){try{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch(src).then(r=>r.blob())})]);msg('복사했어요')}catch{download(src,'image');msg('클립보드 대신 PNG로 저장했어요')}}
@@ -307,8 +213,8 @@ async function sheet(){
  return new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(Error('자료 생성 실패'))))
 }
 async function shareSheet(){
- if(loading)return msg('프롬프트 확인 후 다시 눌러 주세요.')
- if(!available)return msg('imgbox를 먼저 새로고침하세요.')
+
+ if(!available&&!extras.length)return msg('imgbox를 먼저 새로고침하세요.')
  generate.disabled=true
  const image=sheet()
  try{
