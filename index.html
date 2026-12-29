@@ -5,7 +5,7 @@
 <svg width="0" height="0" style="position:absolute"><defs>
 <g id="wing"><path fill="#7553df" d="M0 0C-35-73-101-86-76-25Q-67-5-39 1C-98 31-31 91 0 9Z"/><path fill="#ae90ff" d="M-6-4Q-42-55-70-55Q-65-19-6-4"/><path fill="#ffc5db" d="M-6 8Q-57 12-44 38Q-24 55-6 8"/><circle cx="-60" cy="-23" r="5" fill="#fff"/></g>
 <g id="fly"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/><path stroke="#392863" fill="none" stroke-width="3" d="M-15-37Q0-31 0-10Q2-31 15-37"/><ellipse rx="5" ry="21" fill="#37255d"/></g></defs></svg>
-<header><svg width="40" height="40" viewBox="-90 -90 180 180"><use href="#fly"/></svg><strong>Nabi Studio</strong></header>
+<header><svg width="40" height="40" viewBox="-90 -90 180 180"><use href="#fly"/></svg><strong>Nabi Studio</strong><button class="end" id="resetScene">↺ A 제외 초기화</button></header>
 <main><div class="col">
 <section><h2><b>A</b>나비 레퍼런스 <small class="end"><span id="aMode">항상 참조</span></small></h2><div class="slot active" id="A"></div><div class="tray" id="trayA"></div><div class="row"><small class="wide" id="syncNote" role="status">imgbox 불러오는 중…</small><button onclick="reloadBox()">새로고침</button></div><small>여기서 추가한 사진은 이 브라우저에만 저장돼요. 고정 사진은 <a href="https://github.com/jeongsonghwa/nabi-studio/tree/main/imgbox" target="_blank" rel="noopener">imgbox 폴더</a>에서 관리하세요.</small><details id="character"><summary>나비 기본 프롬프트</summary>
 <textarea id="look" aria-label="나비 기본 프롬프트" rows="12" maxlength="5000"></textarea>
@@ -74,7 +74,7 @@ function decode(src){let i=new Image;i.src=src;return i.decode().then(()=>i)}
 let req=indexedDB.open('nabiStudio',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('work')
 req.onerror=()=>msg('브라우저 저장 불가')
-req.onsuccess=()=>{db=req.result;db.transaction('work').objectStore('work').get(1).onsuccess=async e=>{let s=e.target.result;if(!s)return;extras=s.extras||[];displayBox(pics.A);albums.B=s.albums?.B||[];pics.E=s.E;if(!s.promptV2&&s.values[0]?.trim()&&!draft){look.value=s.values[0];editLook()}fields.forEach((f,i)=>i>0&&(f.value=f===ratio&&!s.verticalDefault?'1080x1920':s.values[i]));pics.B=s.B;render('B');ctx.drawImage(await decode(s.C),0,0);hint.hidden=!s.blank}}
+req.onsuccess=()=>{db=req.result;db.transaction('work').objectStore('work').get(1).onsuccess=async e=>{let s=e.target.result;if(!s)return;extras=s.extras||[];displayBox(pics.A);albums.B=s.albums?.B||[];pics.E=s.E;if(!s.promptV2&&s.values[0]?.trim()&&!draft){look.value=s.values[0];editLook()}fields.forEach((f,i)=>i>0&&(f.value=f===ratio&&!s.verticalDefault?'1080x1920':s.values[i]));pics.B=s.B;render('B');const restored=await decode(s.C);if(sceneVersion)return;ctx.drawImage(restored,0,0);hint.hidden=!s.blank}}
 fields.slice(1).forEach(f=>f.oninput=save)
 const builtIn=`나비(Nabi)는 의인화된 아기 고양이 캐릭터다.
 
@@ -132,7 +132,29 @@ for(const k of 'AB'){
  const section=$(k).closest('section')
  for(const event of ['pointerdown','focusin'])section.addEventListener(event,()=>focusBox(k),true)
 }
-async function put(k,f){if(!f)return;let url=URL.createObjectURL(f);try{let i=await decode(url)
+let sceneVersion=0
+$('resetScene').onclick=()=>{
+ if(!confirm('A 사진과 프롬프트는 유지해요.\nB 사진 전체와 설명, C 스케치, D 상황 설명을 지우고 틱톡 9:16으로 되돌릴까요?\n초기화 후에는 되돌릴 수 없어요.'))return
+ sceneVersion++
+ albums.B=[]
+ delete pics.B
+ render('B')
+ scene.value=story.value=''
+ ratio.value='1080x1920'
+ drawing=false
+ historyList.length=0
+ ctx.clearRect(0,0,pad.width,pad.height)
+ ctx.beginPath()
+ hint.hidden=false
+ size.value=size.defaultValue
+ pens.querySelector('.dot').click()
+ file.value=''
+ focusBox('B')
+ save()
+ msg('A를 유지하고 새 장면을 준비했어요.')
+}
+async function put(k,f){if(!f)return;const version=sceneVersion;let url=URL.createObjectURL(f);try{let i=await decode(url)
+if(k!=="A"&&version!==sceneVersion)return
 if(k==='C'){clearBoard();ctx.globalCompositeOperation='source-over';let scale=Math.min(1200/i.width,1000/i.height);ctx.drawImage(i,(1200-i.width*scale)/2,(1000-i.height*scale)/2,i.width*scale,i.height*scale);hint.hidden=true;save();return}
 let c=document.createElement('canvas'),r=Math.min(1,4096/Math.max(i.width,i.height));c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);if(k==='A'){
  const url=c.toDataURL()
