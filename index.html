@@ -6,6 +6,30 @@
 <g id="wing"><path fill="#7553df" d="M0 0C-35-73-101-86-76-25Q-67-5-39 1C-98 31-31 91 0 9Z"/><path fill="#ae90ff" d="M-6-4Q-42-55-70-55Q-65-19-6-4"/><path fill="#ffc5db" d="M-6 8Q-57 12-44 38Q-24 55-6 8"/><circle cx="-60" cy="-23" r="5" fill="#fff"/></g>
 <g id="fly"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/><path stroke="#392863" fill="none" stroke-width="3" d="M-15-37Q0-31 0-10Q2-31 15-37"/><ellipse rx="5" ry="21" fill="#37255d"/></g></defs></svg>
 <header><svg width="40" height="40" viewBox="-90 -90 180 180"><use href="#fly"/></svg><strong>Nabi Studio</strong><button class="end" id="resetScene">↺ A 제외 초기화</button></header>
+<style>
+[hidden]{display:none!important}
+#studioTabs,#libraryPanel{max-width:1150px;margin:0 auto;padding:0 4vw 20px}
+#studioTabs{display:flex;gap:6px}
+#studioTabs button{min-width:100px;font-size:15px}
+#studioTabs [aria-pressed=true],#newPrompt,.copyText{background:#704bd8;color:white;border-color:#704bd8}
+#libraryPanel .bar{margin-bottom:12px}
+#libraryPanel p{margin:3px 0 0}
+#libraryPanel input{font:700 17px Arial;color-scheme:light;background:#f2eeff;color:#39296b;-webkit-text-fill-color:#39296b;caret-color:#704bd8;min-width:0;width:100%;padding:9px;border-radius:9px;border:1px solid #e8e6ef}
+#libraryPanel input::placeholder{color:#73668e;-webkit-text-fill-color:#73668e;opacity:1}#libraryPanel input:focus{outline:2px solid #bbabfa}
+#libraryPanel section{margin-bottom:16px;gap:10px}
+#libraryPanel textarea{min-height:145px;overflow-wrap:anywhere}
+#libraryPanel output{color:#64548e;font-size:13px}
+#libraryPanel output.failed{color:#ac273a}
+#libraryPanel .remove:hover{color:#b43048;border-color:#e395a2;background:#fff4f5}
+</style>
+<nav id="studioTabs" aria-label="작업 화면"><button id="videoTab" aria-pressed="true" aria-controls="videoPanel">영상</button><button id="promptTab" aria-pressed="false" aria-controls="libraryPanel">프롬프트</button></nav>
+<div id="libraryPanel" hidden>
+<div class="bar"><h2>내 프롬프트</h2><button id="newPrompt" class="end">＋ 새 프롬프트</button></div>
+<p>이 브라우저에만 자동 저장돼요. 사이트 데이터를 지우면 저장한 내용도 사라져요.</p>
+<div class="bar"><output id="saveState" aria-live="polite"></output></div>
+<div id="promptCards"></div>
+</div>
+<div id="videoPanel">
 <main><div class="col">
 <section><h2><b>A</b>나비 레퍼런스 <small class="end"><span id="aMode">항상 참조</span></small></h2><div class="slot active" id="A"></div><div class="tray" id="trayA"></div><div class="row"><small class="wide" id="syncNote" role="status">imgbox 불러오는 중…</small><button onclick="reloadBox()">새로고침</button></div><small>여기서 추가한 사진은 이 브라우저에만 저장돼요. 고정 사진은 <a href="https://github.com/jeongsonghwa/nabi-studio/tree/main/imgbox" target="_blank" rel="noopener">imgbox 폴더</a>에서 관리하세요.</small><details id="character"><summary>나비 기본 프롬프트</summary>
 <textarea id="look" aria-label="나비 기본 프롬프트" rows="12" maxlength="5000"></textarea>
@@ -19,7 +43,7 @@
 <section><h2><b>D</b>상황 설명</h2><textarea id="story" class="wide" maxlength="1800" placeholder="어떤 장면을 만들까요?&#10;예) 노을이 지는 창가에 나비가 있어요. 왼쪽에서 따뜻한 빛이 들어와요."></textarea></section>
 <section id="output"><h2>생성 자료</h2><select id="ratio" class="end" aria-label="생성 비율"><option value="1920x1080">가로 16:9 · 1920 × 1080</option><option value="1080x1920" selected>틱톡 9:16 · 1080 × 1920</option><option value="1024x1024">정사각형 1:1</option><option value="1536x1024">가로 3:2</option><option value="1024x1536">세로 2:3</option></select><button class="primary" id="generate" onclick="shareSheet()">✦ 생성 자료 복사</button>
 <small>ChatGPT에 붙여넣고 전송하세요.</small></section></div></main>
-<footer><small>사진 칸을 선택하고 Ctrl / ⌘ + V로 붙여넣거나 파일을 끌어 놓으세요.</small></footer>
+<footer><small>사진 칸을 선택하고 Ctrl / ⌘ + V로 붙여넣거나 파일을 끌어 놓으세요.</small></footer></div>
 <div hidden id="toast"></div><input hidden type="file" accept="image/*" id="file">
 <script>
 let busy=false,files=new Map(),available=false,extras=[]
@@ -134,7 +158,6 @@ for(const k of 'AB'){
 }
 let sceneVersion=0
 $('resetScene').onclick=()=>{
- if(!confirm('A 사진과 프롬프트는 유지해요.\nB 사진 전체와 설명, C 스케치, D 상황 설명을 지우고 틱톡 9:16으로 되돌릴까요?\n초기화 후에는 되돌릴 수 없어요.'))return
  sceneVersion++
  albums.B=[]
  delete pics.B
@@ -151,7 +174,6 @@ $('resetScene').onclick=()=>{
  file.value=''
  focusBox('B')
  save()
- msg('A를 유지하고 새 장면을 준비했어요.')
 }
 async function put(k,f){if(!f)return;const version=sceneVersion;let url=URL.createObjectURL(f);try{let i=await decode(url)
 if(k!=="A"&&version!==sceneVersion)return
@@ -162,7 +184,7 @@ let c=document.createElement('canvas'),r=Math.min(1,4096/Math.max(i.width,i.heig
  displayBox(url);save();return
 }
 pics[k]=c.toDataURL();render(k);save()}catch{msg('읽을 수 없는 이미지예요')}finally{URL.revokeObjectURL(url)}}
-document.onpaste=e=>{let f=Array.from(e.clipboardData.files).find(f=>f.type.startsWith('image'));if(f){e.preventDefault();put(active,f)}}
+document.onpaste=e=>{if($('videoPanel').hidden)return;let f=Array.from(e.clipboardData.files).find(f=>f.type.startsWith('image'));if(f){e.preventDefault();put(active,f)}}
 function album(k){
  const list=albums[k],src=pics[k],tray=$('tray'+k)
  if(src&&!list.includes(src))list.unshift(src)
@@ -251,6 +273,69 @@ async function shareSheet(){
 
  }catch(e){msg(e.message)}finally{generate.disabled=false}
 }
+</script><script>;(()=>{
+ const el=id=>document.getElementById(id)
+ const key='nabi.studio.prompts.v1'
+ const seed={title:'지도 · 빨간 별 6개만 움직이기',body:`Keep the entire original map exactly as it is. Only the six red stars gently pulse in size, smoothly growing and shrinking in a continuous loop. All stars pulse in sync, scaling from 100% to 130% and back to 100%, anchored to their exact original positions. Preserve their original colors, shapes, and outlines. Never add new stars anywhere on the map. There must be exactly six stars in every frame. Animate only the size of the six stars already drawn on the original map. Never move, duplicate, replace, or remove any star. Everything else must remain completely static, including all text, roads, subway lines, exit numbers, and the legend. No camera movement, no zoom, no panning, no transitions, no additional effects, and no distortion. Seamless looping animation, vertical 9:16 aspect ratio.`}
+ const status=el('saveState'),list=el('promptCards')
+ function note(text,error=false){status.textContent=text;status.classList.toggle('failed',error)}
+ function switchView(prompts){
+  el('videoPanel').hidden=el('resetScene').hidden=prompts
+  el('libraryPanel').hidden=!prompts
+  el('videoTab').setAttribute('aria-pressed',String(!prompts))
+  el('promptTab').setAttribute('aria-pressed',String(prompts))
+ }
+ el('promptTab').onclick=()=>switchView(true)
+ el('videoTab').onclick=()=>switchView(false)
+ let items=[seed],raw=null
+ try{
+  raw=localStorage.getItem(key)
+  if(raw!==null){
+   const rows=JSON.parse(raw)
+   if(!Array.isArray(rows)||!rows.every(x=>typeof x?.title==='string'&&typeof x.body==='string'))throw Error()
+   items=rows
+  }
+ }catch{note('저장한 내용을 읽지 못했어요. 브라우저 저장 설정을 확인해 주세요.',true)}
+ function persist(){
+  try{
+   if(localStorage.getItem(key)!==raw)return note('다른 창에서 변경됐어요. 현재 내용을 복사한 뒤 새로고침해 주세요.',true)
+   const data=JSON.stringify(items)
+   localStorage.setItem(key,data)
+   raw=data
+   note('자동 저장됨')
+  }catch{note('저장하지 못했어요. 창을 닫기 전에 내용을 복사해 주세요.',true)}
+ }
+ function draw(){
+  list.replaceChildren()
+  if(!items.length)list.textContent='새 프롬프트를 추가해 보세요.'
+  items.forEach((item,i)=>{
+   const card=document.createElement('section')
+   card.innerHTML='<input aria-label="프롬프트 제목" placeholder="제목"><textarea aria-label="프롬프트 내용" placeholder="자주 쓰는 프롬프트를 입력하세요."></textarea><div class="row"><button class="remove">삭제</button><button class="copyText end">내용 복사</button></div>'
+   const title=card.querySelector('input'),body=card.querySelector('textarea'),copy=card.querySelector('.copyText')
+   title.value=item.title
+   body.value=item.body
+   body.rows=Math.min(12,Math.max(5,Math.ceil(item.body.length/90)))
+   copy.disabled=!body.value.trim()
+   title.oninput=()=>{item.title=title.value;persist()}
+   body.oninput=()=>{item.body=body.value;copy.disabled=!body.value.trim();persist()}
+   copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(body.value)}
+    catch{
+     body.focus();body.select()
+     let ok=false
+     try{ok=document.execCommand('copy')}catch{}
+     if(!ok)return msg('내용을 선택했어요. Ctrl 또는 ⌘ + C로 복사해 주세요.')
+    }
+    msg('프롬프트를 복사했어요.')
+   }
+   card.querySelector('.remove').onclick=()=>{
+    if((item.title||item.body)&&!confirm('이 프롬프트를 삭제할까요?'))return
+    items.splice(i,1);persist();draw()
+   }
+   list.append(card)
+  })
+ }
+ el('newPrompt').onclick=()=>{items.unshift({title:'',body:''});persist();draw();list.querySelector('input').focus()}
+ draw()
+})()
 </script></html>
-
-
