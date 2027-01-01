@@ -5,7 +5,7 @@
 <svg width="0" height="0" style="position:absolute"><defs>
 <g id="wing"><path fill="#7553df" d="M0 0C-35-73-101-86-76-25Q-67-5-39 1C-98 31-31 91 0 9Z"/><path fill="#ae90ff" d="M-6-4Q-42-55-70-55Q-65-19-6-4"/><path fill="#ffc5db" d="M-6 8Q-57 12-44 38Q-24 55-6 8"/><circle cx="-60" cy="-23" r="5" fill="#fff"/></g>
 <g id="fly"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/><path stroke="#392863" fill="none" stroke-width="3" d="M-15-37Q0-31 0-10Q2-31 15-37"/><ellipse rx="5" ry="21" fill="#37255d"/></g></defs></svg>
-<header><svg width="40" height="40" viewBox="-90 -90 180 180"><use href="#fly"/></svg><strong>Nabi Studio</strong><button class="end" id="resetScene">↺ A 제외 초기화</button></header>
+<header><svg width="40" height="40" viewBox="-90 -90 180 180"><use href="#fly"/></svg><strong>Nabi Studio</strong><button class="end" id="resetScene">↺ 현재 장면 초기화</button></header>
 <style>
 [hidden]{display:none!important}
 #studioTabs,#libraryPanel{max-width:1150px;margin:0 auto;padding:0 4vw 20px}
@@ -22,14 +22,45 @@
 #libraryPanel output.failed{color:#ac273a}
 #libraryPanel .remove:hover{color:#b43048;border-color:#e395a2;background:#fff4f5}
 </style>
-<nav id="studioTabs" aria-label="작업 화면"><button id="videoTab" aria-pressed="true" aria-controls="videoPanel">영상</button><button id="promptTab" aria-pressed="false" aria-controls="libraryPanel">프롬프트</button></nav>
+<nav id="studioTabs" aria-label="작업 화면"><button id="videoTab" aria-pressed="true" aria-controls="videoPanel">이미지</button><button id="motionTab" aria-controls="motionPanel">영상</button><button id="subTab" aria-controls="subPanel">자막 · 음성</button><button id="promptTab" aria-pressed="false" aria-controls="libraryPanel">프롬프트</button></nav><style>
+[hidden]{display:none!important}#studioTabs{flex-wrap:wrap}#studioTabs button{min-width:auto;flex:1;padding:12px 5px;white-space:nowrap;font-size:14px}
+.studio{max-width:1150px;padding:0 4vw 60px;margin:auto}.studio section{margin-bottom:16px}.studio p{margin:0}.studio input:not([type=file]){width:100%;border:1px solid #ded9ed;color:#322455;background:#faf9ff;border-radius:10px;padding:12px;font:inherit}.studio .primary,#queue{padding:12px 15px;font-size:14px}.studio h2{flex-wrap:wrap}.studio textarea{min-height:110px}.studio label{font-weight:bold;display:grid;gap:7px}.studio .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.studio article{border:1px solid #e6e2f3;padding:12px;border-radius:14px;display:grid;gap:10px;min-width:0}.studio article img{height:168px;width:100%;object-fit:contain;background:#f8f7fc;cursor:zoom-in}.studio article button,.studio .strip button{padding:5px 8px}.strip{display:flex;gap:10px;flex-wrap:wrap}.strip figure{margin:0;width:116px;position:relative}.strip img{width:100%;height:146px;object-fit:contain;background:#efedf6;border-radius:10px}.strip b{position:absolute;top:4px;left:4px}.strip figcaption{display:flex;gap:4px;justify-content:center}.studio .drop{border:1px dashed #aa92ea;background:#f7f4ff;color:#623ebb;text-align:center;border-radius:12px;padding:17px;cursor:pointer}.studio .drop:focus-within{outline:2px solid #8654e8}.drop input{width:100%;max-width:245px;margin:auto}.studio .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.studio .foot{position:sticky;bottom:8px;background:white;box-shadow:0 8px 32px #32287922;border-radius:16px;padding:14px;z-index:2}.studio .save{color:#615284;font-size:12px}#viewer{max-width:94vw;max-height:96vh;padding:10px}#viewer img{max-width:88vw;display:block;margin:auto}#viewer button{position:sticky;top:0}#queue{background:#efeaff;border-color:#d9cef8;color:#5c37c3}.studio pre{white-space:pre-wrap;font:14px/1.6 Arial;margin:0}.studio .danger{color:#a43b51}#toast{max-width:92vw;width:max-content}
+@media(max-width:600px){#studioTabs button{flex:1 1 28%;font-size:13px}.studio .split{grid-template-columns:1fr}.studio .shelf{grid-template-columns:1fr 1fr}.studio article{padding:7px}.studio .foot button{flex:1;font-size:13px}.studio .end{margin-left:0}}
+</style>
+<style>
+#subPanel .strip figure{width:min(420px,100%)}#subPanel .strip img{height:auto;max-height:240px;display:block;margin-bottom:6px}#subPanel .strip b{display:none}#subPanel .drop{padding:12px}#subPanel .drop:focus{outline:2px solid #9676ed}#subPanel .timing{grid-column:1/-1}#subPanel .timing input{background:white}#localInfo{overflow-wrap:anywhere}#localSave{padding:13px}#output .bar button{flex:1}
+</style>
+
+<div class="studio" hidden id="motionPanel"><section><h2>사진 → 캡컷 영상 <b>3초 · 9:16</b></h2>
+<p>캡컷에 사진을 순서대로 배치하고 새 대화에 아래 내용을 붙여넣으세요. 장면별로 원하는 움직임도 덧붙일 수 있어요.</p>
+<label>영상 작업 프롬프트<textarea id="motionBody" rows="18"></textarea></label>
+<div class="bar"><button class="primary" id="motionCopy">영상 프롬프트 복사</button><button id="motionReset">기본 문구 복원</button></div><output class="save"></output></section><section><h2>장면별 추가 지시 <small>선택</small></h2><p>움직임을 지정할 사진만 추가하세요. 여러 장을 고르면 사진마다 지시 칸이 생겨요. 캡컷에 놓인 순서와 달라도 사진으로 대조해요.</p><label class="drop" id="motionDrop" tabindex="0">사진 선택 · 끌어놓기 · ⌘/Ctrl + V<input type="file" id="motionFiles" accept="image/*" multiple></label></section><div id="motionBlocks"></div><div class="bar foot"><button id="addMotion">＋ 장면 추가</button><button id="previewMotion">미리보기</button><button class="primary end" id="copyMotion">전체 한 장으로 복사</button></div></div>
+<div class="studio" hidden id="subPanel"><section><h2>자막 · 리암 음성 <b id="subCount"></b></h2>
+<p>캡컷 타임라인에서 한 구간을 캡처해 아래 칸에 붙여넣으세요. 캡처에 여러 컷이 보여도 한 구간으로 묶여요. 모든 구간을 한 장으로 복사해 새 대화에 보내세요. 장소나 주소를 적으면 선택한 사진에 핀이 표시돼요. 사진을 눌러 대상을 바꾸세요.</p>
+<label>영상 제목 (선택)<input id="subTitle" placeholder="예) 나비의 해방촌 산책" maxlength="80"></label>
+<details><summary>새 대화에 함께 보낼 편집 지시문</summary><textarea id="subGuide" rows="12"></textarea></details><output class="save"></output></section>
+<div id="blocks"></div><div class="bar foot"><button id="plusBlock">＋ 구간 추가</button><button id="previewSub">미리보기</button><button class="primary end" id="copySub">전체 구간 한 장으로 복사</button></div></div>
+<dialog id="viewer" aria-labelledby="previewTitle"><div class="previewTop"><h2 id="previewTitle">요청서 미리보기</h2><button type="button" id="closePreview">닫기 ×</button></div><div class="previewScroll"><img alt="요청서 미리보기"></div></dialog>
+<style>
+#viewer{padding:0;border:0;background:white;color:#272039;border-radius:18px;width:min(1020px,94vw);max-height:92vh;max-height:92dvh;overflow:hidden;box-shadow:0 20px 64px #18133538;color-scheme:light}
+#viewer[open]{display:flex;flex-direction:column}#viewer .previewTop{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:14px;border-bottom:1px solid #e0dcef}
+#viewer #closePreview{position:static;min-height:44px;padding:10px 20px;background:#6039c6;color:white;-webkit-text-fill-color:white;border:0;font-size:15px;border-radius:12px}
+#viewer .previewScroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px;background:#f2f0f9}#viewer img{width:100%;max-width:none;border-radius:8px}
+#scenes{max-width:1460px;padding-bottom:16px}#scenes section{gap:10px}#sceneList{display:flex;gap:8px;overflow:auto;padding:4px}
+#sceneList button{flex:none;display:flex;align-items:center;gap:8px;max-width:210px;overflow:hidden;white-space:nowrap}#sceneList button[aria-pressed=true],.markPin[aria-pressed=true]{border-color:#744cdb;background:#f0ebff;color:#5a32be}
+#sceneList img{width:34px;height:40px;object-fit:cover;border-radius:6px}#subPanel .strip figure.pinned{background:#f5edff;outline:2px solid #744cdb;border-radius:10px;padding:6px}
+#subPanel .strip figcaption{flex-wrap:wrap;margin:6px 0}#subPanel .strip img{cursor:pointer}.studio .strip{align-items:start}
+#motionPanel .strip figure{width:min(100%,300px)}#motionPanel .strip img{height:210px}.studio .drop{cursor:pointer}
+@media(max-width:600px){#viewer .previewScroll{padding:9px}#viewer .previewTop{padding:10px 13px}#sceneList button{max-width:142px}.studio .foot{position:static}}
+</style>
+
 <div id="libraryPanel" hidden>
 <div class="bar"><h2>내 프롬프트</h2><button id="newPrompt" class="end">＋ 새 프롬프트</button></div>
 <p>이 브라우저에만 자동 저장돼요. 사이트 데이터를 지우면 저장한 내용도 사라져요.</p>
 <div class="bar"><output id="saveState" aria-live="polite"></output></div>
 <div id="promptCards"></div>
 </div>
-<div id="videoPanel">
+<div id="videoPanel"><div class="studio" id="scenes"><section><div class="bar"><h2>이미지 장면 <b id="sceneCount">01</b></h2><button id="addScene">＋ 장면 추가</button><button id="previewScenes" class="end">미리보기</button><button class="primary" id="copyScenes">전체 한 장으로 복사</button></div><div id="sceneList"></div><div class="bar"><small>나비 레퍼런스 A는 공통이에요. 각 장면의 배경 B, 스케치 C, 설명 D와 비율은 따로 저장돼요.</small><button class="end" id="beforeScene">← 앞으로</button><button id="afterScene">뒤로 →</button><button id="deleteScene">장면 삭제</button></div></section></div>
 <main><div class="col">
 <section><h2><b>A</b>나비 레퍼런스 <small class="end"><span id="aMode">항상 참조</span></small></h2><div class="slot active" id="A"></div><div class="tray" id="trayA"></div><div class="row"><small class="wide" id="syncNote" role="status">imgbox 불러오는 중…</small><button onclick="reloadBox()">새로고침</button></div><small>여기서 추가한 사진은 이 브라우저에만 저장돼요. 고정 사진은 <a href="https://github.com/jeongsonghwa/nabi-studio/tree/main/imgbox" target="_blank" rel="noopener">imgbox 폴더</a>에서 관리하세요.</small><details id="character"><summary>나비 기본 프롬프트</summary>
 <textarea id="look" aria-label="나비 기본 프롬프트" rows="12" maxlength="5000"></textarea>
@@ -41,8 +72,12 @@
 <div class="board"><canvas width="1200" height="1000" id="pad"></canvas><span id="hint">마우스나 손가락으로 구도를 그려 보세요</span></div>
 </section>
 <section><h2><b>D</b>상황 설명</h2><textarea id="story" class="wide" maxlength="1800" placeholder="어떤 장면을 만들까요?&#10;예) 노을이 지는 창가에 나비가 있어요. 왼쪽에서 따뜻한 빛이 들어와요."></textarea></section>
-<section id="output"><h2>생성 자료</h2><select id="ratio" class="end" aria-label="생성 비율"><option value="1920x1080">가로 16:9 · 1920 × 1080</option><option value="1080x1920" selected>틱톡 9:16 · 1080 × 1920</option><option value="1024x1024">정사각형 1:1</option><option value="1536x1024">가로 3:2</option><option value="1024x1536">세로 2:3</option></select><button class="primary" id="generate" onclick="shareSheet()">✦ 생성 자료 복사</button>
-<small>ChatGPT에 붙여넣고 전송하세요.</small></section></div></main>
+<section id="output"><h2>생성 자료</h2><select id="ratio" class="end" aria-label="생성 비율"><option value="1920x1080">가로 16:9 · 1920 × 1080</option><option value="1080x1920" selected>틱톡 9:16 · 1080 × 1920</option><option value="1024x1024">정사각형 1:1</option><option value="1536x1024">가로 3:2</option><option value="1024x1536">세로 2:3</option></select><button class="primary" id="generate" onclick="shareSheet()">✦ 현재 장면 복사</button>
+<small>ChatGPT에 붙여넣고 전송하세요.</small>
+<button class="primary" id="localSave">내 컴퓨터 폴더에 저장</button>
+<small id="localInfo" role="status">바탕화면에 새 폴더를 만들어 선택하세요. 이후 같은 폴더에 번호순으로 저장돼요.</small>
+<div class="bar"><button id="changeDir" hidden>폴더 변경</button><button id="singlePNG">PNG 다운로드</button></div>
+<button id="copyBatch">여러 장 생성 요청 문구 복사</button></section></div></main>
 <footer><small>사진 칸을 선택하고 Ctrl / ⌘ + V로 붙여넣거나 파일을 끌어 놓으세요.</small></footer></div>
 <div hidden id="toast"></div><input hidden type="file" accept="image/*" id="file">
 <script>
@@ -93,12 +128,40 @@ const albums={A:[],B:[],E:[]}
 const $=id=>document.getElementById(id),pics={},ctx=pad.getContext('2d'),historyList=[],fields=[look,scene,story,ratio]
 let active='A',db,timer,ink='#302d43',drawing=false,ready=false
 function msg(s){toast.innerText=s;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,3500)}
-function save(){if(!db)return;let tx=db.transaction('work','readwrite');tx.objectStore('work').put({...pics,A:undefined,albums:{...albums,A:[]},extras,verticalDefault:true,C:pad.toDataURL(),blank:!hint.hidden,promptV2:true,values:fields.map(e=>e===look?'':e.value)},1);tx.onabort=()=>msg('브라우저 저장 실패')}
+let scenes=[{}],selectedScene=0,restoring=false
+function snapshot(){
+ if(restoring)return
+ scenes[selectedScene]={bg:pics.B,album:albums.B.slice(),note:scene.value,desc:story.value,ratio:ratio.value,draw:hint.hidden?pad.toDataURL():null}
+}
+function save(){if(restoring)return;snapshot();sceneButtons();if(!db)return;let tx=db.transaction('work','readwrite');tx.objectStore('work').put({scenes,selectedScene,extras,multi:true},1);tx.onabort=()=>msg('브라우저 저장 실패 · 저장 공간을 확인하세요.')}
+function sceneButtons(){
+ let list=$('sceneList'),x=list.scrollLeft;list.replaceChildren();$('sceneCount').textContent=(selectedScene+1)+' / '+scenes.length
+ scenes.forEach((o,i)=>{let b=document.createElement('button');b.setAttribute('aria-pressed',String(i===selectedScene));if(o.bg||o.draw){let im=new Image();im.src=o.bg||o.draw;b.append(im)}b.append(String(i+1).padStart(2,'0')+'  '+((o.desc||o.note||'새 장면').slice(0,12)));b.onclick=()=>switchScene(i);list.append(b)})
+ list.scrollLeft=x;$('beforeScene').disabled=!selectedScene;$('afterScene').disabled=selectedScene===scenes.length-1;$('deleteScene').disabled=scenes.length===1
+}
+async function switchScene(i,op='switch'){
+ if(restoring)return
+ snapshot()
+ if(op==='add')scenes.push({})
+ if(op==='delete'){if(scenes.length===1||!confirm('현재 장면만 삭제할까요?'))return;scenes.splice(selectedScene,1);i=Math.min(selectedScene,scenes.length-1)}
+ if(op==='move')scenes.splice(i,0,...scenes.splice(selectedScene,1))
+ await showScene(i);save();$('sceneList').children[i]?.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+async function showScene(i){
+ restoring=true;sceneVersion++;selectedScene=i;let o=scenes[i];$('videoPanel').inert=true
+ try{pics.B=o.bg;albums.B=o.album||[];scene.value=o.note||'';story.value=o.desc||'';ratio.value=o.ratio||'1080x1920';render('B');focusBox('B');drawing=false;historyList.length=0;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,pad.width,pad.height);hint.hidden=false;if(o.draw){ctx.drawImage(await decode(o.draw),0,0);hint.hidden=true}}
+ finally{restoring=false;$('videoPanel').inert=false;sceneButtons()}
+}
+$('addScene').onclick=()=>switchScene(scenes.length,'add')
+$('deleteScene').onclick=()=>switchScene(selectedScene,'delete')
+$('beforeScene').onclick=()=>switchScene(selectedScene-1,'move')
+$('afterScene').onclick=()=>switchScene(selectedScene+1,'move')
+sceneButtons()
 function decode(src){let i=new Image;i.src=src;return i.decode().then(()=>i)}
 let req=indexedDB.open('nabiStudio',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('work')
 req.onerror=()=>msg('브라우저 저장 불가')
-req.onsuccess=()=>{db=req.result;db.transaction('work').objectStore('work').get(1).onsuccess=async e=>{let s=e.target.result;if(!s)return;extras=s.extras||[];displayBox(pics.A);albums.B=s.albums?.B||[];pics.E=s.E;if(!s.promptV2&&s.values[0]?.trim()&&!draft){look.value=s.values[0];editLook()}fields.forEach((f,i)=>i>0&&(f.value=f===ratio&&!s.verticalDefault?'1080x1920':s.values[i]));pics.B=s.B;render('B');const restored=await decode(s.C);if(sceneVersion)return;ctx.drawImage(restored,0,0);hint.hidden=!s.blank}}
+req.onsuccess=()=>{db=req.result;db.transaction('work').objectStore('work').get(1).onsuccess=async e=>{let s=e.target.result;if(!s)return;extras=s.extras||[];displayBox(pics.A);if(s.multi){scenes=s.scenes;await showScene(s.selectedScene);return}albums.B=s.albums?.B||[];pics.E=s.E;if(!s.promptV2&&s.values[0]?.trim()&&!draft){look.value=s.values[0];editLook()}fields.forEach((f,i)=>i>0&&(f.value=f===ratio&&!s.verticalDefault?'1080x1920':s.values[i]));pics.B=s.B;render('B');const restored=await decode(s.C);if(sceneVersion)return;ctx.drawImage(restored,0,0);hint.hidden=!s.blank;snapshot();sceneButtons()}}
 fields.slice(1).forEach(f=>f.oninput=save)
 const builtIn=`나비(Nabi)는 의인화된 아기 고양이 캐릭터다.
 
@@ -338,4 +401,198 @@ async function shareSheet(){
  el('newPrompt').onclick=()=>{items.unshift({title:'',body:''});persist();draw();list.querySelector('input').focus()}
  draw()
 })()
+</script><script>
+;(()=>{
+const M='열려 있는 맥용 CapCut에서 현재 타임라인의 정지 사진을 왼쪽부터 순서대로 영상으로 변환해 줘. 이미 영상인 클립은 건너뛰고 사진 순서, 기존 자막과 오디오, 핀은 유지해 줘. 먼저 사진 수와 장면을 확인하고 대상이 모호하면 물어봐.\n\nDreamina Seedance 1.0 Fast만 사용. 각 3초 · 720p · 9:16 · x1. 1장당 최대 6크레딧. 총 예상 비용과 대상 수를 먼저 알려 주고 내가 승인한 범위에서만 생성해. 설정 불일치, 잔액 부족, 실패 시 다른 모델로 대체하거나 자동 재결제하지 마.\n\n각 사진을 보고 어울리는 아주 작은 리액션 하나만 정해 영어 프롬프트로 입력해 줘. 뒷모습이면 절대 돌아보지 않게 하고, 정지 요청이 있으면 나비는 완전히 고정해. 음식은 기존 김이나 국물에 미세한 움직임만. 별도 지시가 없으면 카메라는 고정해. 모든 장면에 다음 조건을 포함해.\n\nTreat the source image as the exact visual reference for every frame. Preserve Nabi’s identical face, eyes, muzzle, ears, short dense cream fur, daisy pin, clothing, anatomy and baby head-to-body proportions. Never reshape, stretch, age or redraw Nabi. No extra limbs, human fingers, new expressions or head turns. Do not add, remove, replace or duplicate anything. Preserve all people, objects, signs, lettering, framing, lighting and background. Only the specified subtle motion is allowed. No scene cuts, camera drift, overlays or distortion.\n\n생성 완료 후 결과와 원본을 비교해 얼굴이나 사물이 변형된 컷은 번호를 알려 주고 재생성은 하지 마. 성공 수, 실패 수, 실제 사용 크레딧과 남은 크레딧을 보고해 줘. 내보내기나 게시 없이 프로젝트에 저장해.\n\n장면별 추가 지시 (선택)\n'
+const oldGuide='열린 CapCut 프로젝트에서 아래 번호에 해당하는 영상만 직접 편집해 줘. 사진 번호는 원본 순서야. 썸네일과 실제 타임라인을 대조하고 현재 배속과 컷 경계를 기준으로 작업해. 영상 길이와 순서는 바꾸지 마.\n한국어 메모를 영미권 여행자에게 나비가 이야기하듯 자연스러운 영어로 재구성해. 직역이나 단문 나열은 피하고 질문, 유머, 현지 맥락으로 이어 줘. 역사와 장소는 검색으로 확인하고 지어내지 마. 각 구간 안에서 분량을 조절하고 긴 문장은 의미 단위로 나눠 한 번에 한 줄만 보여 줘.\n기존 대사 스타일과 위치를 유지해 직접 입력해. 장소와 주소는 기존 청록색 복합 클립의 분홍색 핀 디자인을 복제해 상단에 영어로 표시하고 읽지 마. 기존 핀이 없으면 가독성 좋은 상단 라벨로 만들어.\n제목과 주소를 제외한 대사만 텍스트에서 음성으로 → 리암으로 변환해. 겹침이나 잘림 없이 음성과 자막을 영상에 맞춰 검수해. 기존 같은 구간의 중복 대사와 음성만 교체하고 배경음과 다른 트랙은 보존해. 파일 가져오기나 추가 권한 요청, 유료 결제, 내보내기 없이 저장해.'
+const S=oldGuide.replace('아래 번호에 해당하는 영상만 직접 편집해 줘. 사진 번호는 원본 순서야.', '캡처에 나온 구간만 직접 편집해 줘. 구간 번호는 작업 순서이며 사진 번호가 아니야. 각 구간의 타임라인 캡처에 보이는 첫 컷부터 마지막 컷까지를 하나의 범위로 보고, 일부만 보이는 양옆 컷은 문맥을 확인해. 경계가 불분명하면 임의로 추측하지 말고 그 구간만 물어봐. 주소 핀은 지정한 시점에만 표시해.')
+const by=$, empty=()=>({photos:[],memo:'',place:'',addr:'',when:''})
+let state={groups:[empty()],motion:M,guide:S,title:''},conn,ready=false,current=0,rev=0
+const idb=indexedDB.open('nabi.production.v1',1)
+function status(t){document.querySelectorAll('.save').forEach(o=>o.textContent=t)}
+idb.onupgradeneeded=()=>{idb.result.createObjectStore('studio');idb.result.createObjectStore('assets')}
+idb.onerror=()=>{init();status('자동 저장을 사용할 수 없어요. 일반 브라우저에서 열어 주세요.')}
+idb.onsuccess=()=>{conn=idb.result;let q=conn.transaction('studio').objectStore('studio').get(1);q.onsuccess=()=>{if(q.result){state=q.result;if(state.guide===oldGuide)state.guide=S;delete state.first}ready=true;init();status('이 브라우저에만 자동 저장 · 사이트 데이터 삭제 시 사라져요.')}}
+function persist(){
+ if(!ready)return
+ let n=++rev,tx=conn.transaction('studio','readwrite')
+ status('저장 중…');tx.objectStore('studio').put(state,1)
+
+
+ tx.oncomplete=()=>{if(n===rev)status('이 브라우저에 저장됨 · 사이트 데이터를 지우면 사라져요.')}
+ tx.onabort=()=>{status('저장 실패 · 브라우저 여유 공간을 확인하세요.');msg('저장 실패. 여유 공간을 확인하세요.')}
+ return tx
+}
+const read=id=>new Promise((ok,no)=>{let q=conn.transaction('assets').objectStore('assets').get(id);q.onsuccess=()=>q.result?ok(q.result):no(Error('저장한 이미지를 찾을 수 없어요.'));q.onerror=()=>no(q.error)})
+const el=(tag,par,txt,cls)=>{let x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;par.append(x);return x}
+const guard=fn=>async(...args)=>{try{await fn(...args)}catch(e){if(e.name!=='AbortError')msg(e.message||'작업 실패')}}
+const on=(id,fn)=>by(id).onclick=guard(fn),btn=(p,t,fn)=>{let x=el('button',p,t);x.onclick=guard(fn);return x}
+const tabs=['video','motion','sub','prompt']
+function tab(t){for(let name of tabs){let b=by(name+'Tab');b.setAttribute('aria-pressed',name===t);by(b.getAttribute('aria-controls')).hidden=name!==t}by('resetScene').hidden=t!=='video';window.scrollTo(0,0)}
+tabs.forEach(n=>on(n+'Tab',()=>tab(n)))
+const copy=async t=>{try{await navigator.clipboard.writeText(t);msg('복사했어요. 새 대화에 붙여넣으세요.')}catch{prompt('복사할 내용을 선택하세요.',t)}}
+const dl=(blob,name)=>{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+by('closePreview').onclick=()=>by('viewer').close()
+const preview=blob=>{let d=by('viewer'),im=d.querySelector('img');im.src=URL.createObjectURL(blob);d.onclose=()=>{URL.revokeObjectURL(im.src);im.removeAttribute('src')};d.showModal();d.querySelector('.previewScroll').scrollTop=0;by('closePreview').focus()}
+let localDir=null
+const folderOK=typeof window.showDirectoryPicker==='function'
+const chooseDir=async()=>{let dir=await window.showDirectoryPicker({mode:'readwrite',startIn:'desktop',id:'nabi-scenes'});localDir=dir;by('localInfo').textContent='저장 위치 · '+dir.name;by('changeDir').hidden=false}
+const numbered=i=>'Nabi-'+String(i).padStart(3,'0')+'.png'
+async function nextName(dir){
+ let n=0
+ for await(let filename of dir.keys()){let m=/^Nabi-(\d+)\.png$/i.exec(filename);if(m)n=Math.max(n,Number(m[1]))}
+ if(!Number.isSafeInteger(n+1))throw Error('다른 폴더를 선택하세요.')
+ return numbered(n+1)
+}
+async function localImage(download){
+ if(busy)return msg('레퍼런스가 준비되면 다시 눌러 주세요.')
+ if(!albums.A.length)return msg('나비 레퍼런스를 먼저 추가하세요.')
+ let buttons=['localSave','changeDir','singlePNG'].map(by);buttons.forEach(b=>b.disabled=true)
+ try{
+ if(!download&&!localDir)await chooseDir()
+ const result=await sheet()
+ if(download){dl(result,'Nabi-'+Date.now()+'.png');return}
+ let filename=await nextName(localDir)
+ const h=await localDir.getFileHandle(filename,{create:true})
+ if((await h.getFile()).size>0)throw Error('같은 이름의 파일이 생겼어요. 다시 시도하세요.')
+ let stream=await h.createWritable()
+ try{await stream.write(result);await stream.close()}catch(e){await stream.abort().catch(()=>{});throw e}
+ by('localInfo').textContent='저장 완료 · '+localDir.name+' / '+filename
+ msg(filename+' 저장 완료')
+ }catch(e){if(e.name!=='AbortError'){if(e.name==='NotAllowedError'||e.name==='SecurityError')localDir=null;by('localInfo').textContent='저장 실패 · 폴더를 다시 선택하거나 PNG 다운로드를 사용하세요.';throw e}}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+by('localSave').hidden=!folderOK
+if(!folderOK){by('localInfo').textContent='이 브라우저에서는 PNG 다운로드 후 원하는 폴더로 옮기세요. 폴더 직접 저장은 데스크톱 Chrome 또는 Edge에서 지원돼요.';by('singlePNG').className='primary'}
+on('localSave',()=>localImage(false));on('changeDir',chooseDir);on('singlePNG',()=>localImage(true))
+on('copyBatch',()=>copy('첨부한 폴더 또는 ZIP의 Nabi-숫자.png 요청서를 파일 번호순으로 읽고, 요청서마다 독립된 이미지 한 장씩 만들어 줘. 각 장의 나비 외형과 비율을 유지하고 장면을 섞지 마. 콜라주나 요청서 자체를 출력하지 마. 한 번에 다 처리할 수 없으면 완료한 번호와 다음 시작 번호를 알려 줘.'))
+
+function arrows(p,list,i,fn,vertical=false){
+ for(let d of [-1,1]){let b=btn(p,vertical?(d<0?'↑':'↓'):(d<0?'←':'→'),()=>{list.splice(i+d,0,...list.splice(i,1));persist();fn()});b.disabled=!list[i+d];b.title=d<0?'앞으로':'뒤로'}
+}
+
+const thumb=async(blob,size)=>{let u=URL.createObjectURL(blob);try{let im=await decode(u),r=Math.min(1,size/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*r));cv.height=Math.max(1,Math.round(im.height*r));let g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.9)}finally{URL.revokeObjectURL(u)}}
+
+on('motionCopy',()=>copy(state.motion));on('motionReset',()=>{if(confirm('영상 지시문을 기본값으로 되돌릴까요?')){by('motionBody').value=state.motion=M;persist()}})
+function init(){for(let [id,key] of [['motionBody','motion'],['subGuide','guide'],['subTitle','title']]){
+ let n=by(id);n.value=state[key];n.oninput=()=>{state[key]=n.value;persist()}}
+ state.moves??=[];motionCards();blocks()
+}
+const tag=i=>'구간 '+String(i+1).padStart(2,'0')
+
+let loading=0
+async function upload(group,files){
+ let pics=Array.from(files).filter(f=>f.type.startsWith('image/')).sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))
+ if(!pics.length)return msg('이미지 파일을 선택하세요.')
+ loading++
+ try{for(let f of pics){try{let src=await thumb(f,1440);if(state.groups.includes(group))group.photos.push(src)}catch{msg(f.name+' 읽기 실패')}}persist();blocks()}finally{loading--}
+}
+document.addEventListener('paste',e=>{if(!by('subPanel').hidden&&e.clipboardData.files.length){e.preventDefault();guard(upload)(state.groups[current]||state.groups.at(-1),e.clipboardData.files)}})
+let activeMove=null
+async function addMoves(files,target){
+ let arr=Array.from(files).filter(f=>f.type.startsWith('image/')).sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))
+ if(!arr.length)return
+ loading++
+ try{
+ let pos=target?state.moves.indexOf(target):state.moves.length
+ for(let f of arr){let src=await thumb(f,1440)
+ if(target&&state.moves.includes(target)){target.src=src;target=null;pos++}
+ else state.moves.splice(pos++,0,{src,memo:''})}
+ }finally{loading--;activeMove=null;persist();motionCards()}
+}
+function bindDrop(box,file,target){
+ box.onfocusin=box.onpointerdown=()=>activeMove=target
+ file.onchange=guard(async()=>{await addMoves(file.files,target);file.value=''})
+ box.ondragover=e=>e.preventDefault();box.ondrop=guard(e=>{e.preventDefault();return addMoves(e.dataTransfer.files,target)})
+}
+bindDrop(by('motionDrop'),by('motionFiles'),null)
+document.addEventListener('paste',e=>{if(by('motionPanel').hidden||!e.clipboardData.files.length)return;e.preventDefault();guard(addMoves)(e.clipboardData.files,activeMove&&!activeMove.src?activeMove:null)})
+on('addMotion',()=>{activeMove={src:'',memo:''};state.moves.push(activeMove);persist();motionCards();by('motionBlocks').lastChild.scrollIntoView({block:'center'})})
+function motionCards(){
+ let area=by('motionBlocks');area.replaceChildren()
+ state.moves.forEach((o,i)=>{
+ let card=el('section',area),bar=el('div',card,null,'bar');el('h2',bar,'추가 지시 '+(i+1));arrows(bar,state.moves,i,motionCards,true)
+ btn(bar,'삭제',()=>{if((o.memo||o.src)&&!confirm('이 장면을 삭제할까요?'))return;state.moves.splice(i,1);activeMove=null;persist();motionCards()})
+ card.onfocusin=card.onpointerdown=()=>activeMove=o
+ let row=el('div',card,null,'split'),box=el('label',row,o.src?'사진 교체':'사진 선택 또는 붙여넣기','drop')
+ if(o.src){let im=el('img',box);im.src=o.src;im.alt='참고 사진';im.style='width:100%;height:190px;object-fit:contain'}
+ let file=el('input',box);file.type='file';file.accept='image/*';bindDrop(box,file,o)
+ let m=el('textarea',el('label',row,'이 사진의 움직임'));m.placeholder='예) 나비는 뒷모습 그대로 앉아 있고, 바람에 옷자락만 살짝 움직여.';m.value=o.memo;m.oninput=()=>{o.memo=m.value;persist()}
+ })
+}
+function motionRequest(){
+ if(loading)throw Error('사진을 처리하고 있어요.')
+ let rows=state.moves.filter(o=>o.src||o.memo.trim())
+ if(rows.some(o=>!o.src||!o.memo.trim()))throw Error('추가한 장면에 사진과 움직임을 모두 넣어 주세요.')
+ return {banner:'NABI   /   CAPCUT MOTION',head:state.motion+'\n아래 번호는 사진 대조용이며 타임라인 번호가 아니야. 각 추가 지시는 옆 사진과 일치하는 컷에만 적용하고 나머지는 공통 지시를 따라 줘.',groups:rows.map((o,i)=>({title:'추가 지시 '+(i+1),photos:[o.src],text:o.memo,large:true}))}
+}
+function imageRequest(){
+ if(restoring||busy)throw Error('레퍼런스를 준비 중이에요.')
+ if(!albums.A.length)throw Error('나비 레퍼런스를 추가하세요.')
+ snapshot()
+ let rows=scenes.slice()
+ if(rows.some(o=>!o.bg&&!o.draw&&!o.desc?.trim()&&!o.note?.trim()))throw Error('빈 장면을 채우거나 삭제하세요.')
+ return {banner:'NABI   /   IMAGE SERIES     × '+rows.length,head:'장면은 총 '+rows.length+'개야. 장면마다 별도 완성 이미지 한 장씩, 총 '+rows.length+'장을 번호순으로 생성해 줘. 한 장에 합치지 말고 요청서의 칸, 글자, 스케치 선은 출력하지 마. A는 전체 공통, B는 해당 장면의 배경 및 소품, C는 구도 참고, D는 상황 설명이야. 장면 간 요소를 섞지 마.\n'+look.value,groups:[{title:'A   공통 나비 레퍼런스',photos:albums.A.slice(),text:'모든 장면에서 동일한 나비를 유지해.'},...rows.map((o,i)=>({title:'장면 '+String(i+1).padStart(2,'0'),large:true,photos:[o.bg,o.draw].filter(Boolean),labels:[o.bg?'B':'',o.draw?'C':''].filter(Boolean),text:[Array.from(ratio.options).find(opt=>opt.value===o.ratio)?.textContent||'틱톡 9:16',o.note&&'B  '+o.note,o.desc&&'D  '+o.desc].filter(Boolean).join('\n')}))]}
+}
+async function copyAll(data,name){
+ let png=poster(data)
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);msg('전체를 한 장으로 복사했어요.')}
+ catch{dl(await png,name+'.png');msg('복사 대신 PNG로 저장했어요.')}
+}
+on('previewScenes',async()=>preview(await poster(imageRequest())))
+on('copyScenes',()=>copyAll(imageRequest(),'Nabi-Images'))
+on('previewMotion',async()=>preview(await poster(motionRequest())))
+on('copyMotion',()=>copyAll(motionRequest(),'Nabi-Motion'))
+function blocks(){
+ current=Math.min(current,state.groups.length-1);let area=by('blocks');area.replaceChildren();by('subCount').textContent=state.groups.length+'구간 · '+state.groups.reduce((n,g)=>n+g.photos.length,0)+'장'
+ state.groups.forEach((b,i)=>{
+ let p=el('section',area),bar=el('div',p,null,'bar');el('h2',bar,b.photos.length?tag(i):'구간 '+(i+1));el('small',bar,b.photos.length+'장','end');arrows(bar,state.groups,i,blocks,true)
+ btn(bar,'구간 삭제',()=>{if(confirm('이 구간의 사진과 메모를 삭제할까요?')){state.groups.splice(i,1);if(!state.groups.length)state.groups.push(empty());current=0;persist();blocks()}})
+ p.onfocusin=p.onpointerdown=()=>{current=state.groups.indexOf(b);for(let card of area.children)card.style.borderColor=card===p?'#a58bef':''}
+ let row=el('div',p,null,'strip')
+ b.photos.forEach((src,n)=>{let fig=el('figure',row),im=el('img',fig);im.src=src;im.alt='사진 '+(n+1);let ops=el('figcaption',fig);let selected=(b.pinIndex??0)===n
+ if(selected)fig.classList.add('pinned')
+ const choose=()=>{b.pinIndex=n;current=i;persist();blocks()}
+ let mark=btn(ops,selected?'📍 주소 대상 '+(n+1):'주소를 여기에',choose);mark.className='markPin';mark.setAttribute('aria-pressed',String(selected));im.onclick=choose
+ for(let d of [-1,1]){let a=btn(ops,d<0?'←':'→',()=>{let j=n+d,pin=b.pinIndex??0;[b.photos[j],b.photos[n]]=[b.photos[n],b.photos[j]];b.pinIndex=pin===n?j:pin===j?n:pin;persist();blocks()});a.disabled=!b.photos[n+d]}
+ btn(ops,'×',()=>{if(selected&&b.photos.length>1&&(b.place||b.addr)&&!confirm('주소 대상 사진을 삭제하면 첫 사진이 선택돼요. 계속할까요?'))return;b.photos.splice(n,1);b.pinIndex=selected?0:b.pinIndex>n?b.pinIndex-1:b.pinIndex;persist();blocks()}).title='사진 제외'
+ })
+ let drop=el('label',p,'타임라인 캡처 붙여넣기 · 끌어놓기 또는 ⌘/Ctrl + V','drop');drop.tabIndex=0;drop.onclick=e=>{if(e.target===drop){e.preventDefault();drop.focus()}}
+ let f=el('input',drop);f.type='file';f.multiple=true;f.accept='image/*';f.onchange=guard(()=>upload(b,f.files));drop.ondragover=e=>e.preventDefault();drop.ondrop=guard(e=>{e.preventDefault();return upload(b,e.dataTransfer.files)})
+ let l=el('label',p,'한국어 대사 · 설명'),m=el('textarea',l);m.placeholder='예) 신흥시장이 어떻게 시작됐는지 짧게 알려주고, 골목의 포토 스팟으로 이어 줘.';m.value=b.memo;m.oninput=()=>{b.memo=m.value;persist()}
+ let split=el('div',p,null,'split');for(let [id,t] of [['place','장소명 (선택)'],['addr','주소 (선택)']]){let x=el('input',el('label',split,t));x.value=b[id];x.oninput=()=>{b[id]=x.value;persist()}}
+ let pin=el('label',split,'핀 표시 시점 (선택)','timing'),when=el('input',pin);when.placeholder='기본은 선택 사진 · 예) 캡처 안 두 번째 컷부터 3초';when.value=b.when||'';when.oninput=()=>{b.when=when.value;persist()};let update=()=>pin.hidden=!(b.place.trim()||b.addr.trim());split.querySelectorAll('input').forEach(x=>x.addEventListener('input',update));update()
+ })
+}
+on('plusBlock',()=>{current=state.groups.push(empty())-1;persist();blocks();by('blocks').lastChild.scrollIntoView({behavior:'smooth'})})
+function request(){
+ if(loading)throw Error('캡처 처리 후 다시 눌러 주세요.')
+ let gs=state.groups.slice();while(gs.length&&!gs.at(-1).photos.length&&!gs.at(-1).memo.trim()&&!gs.at(-1).place.trim()&&!gs.at(-1).addr.trim())gs.pop()
+ if(!gs.length||gs.some(b=>!b.photos.length||!b.memo.trim()))throw Error('작성 중인 구간마다 캡처와 한국어 설명을 넣어 주세요.')
+ return {head:(state.title||'나비 여행 영상')+' · CapCut\n'+state.guide+'\n보라색 테두리와 PIN 표시가 있는 사진에만 주소를 올려 줘. 번호는 각 구간 안의 사진 순서야.',groups:gs.map((b,i)=>{let pin=b.place.trim()||b.addr.trim()?b.pinIndex??0:-1;return {title:tag(i),photos:b.photos.slice(),pin,text:[b.memo,b.place&&'장소  '+b.place,b.addr&&'주소  '+b.addr,pin>=0&&'주소 대상  사진 '+(pin+1)+'번 · '+(b.when?.trim()||'해당 사진 첫 컷부터 약 3초, 구간 안에서만')].filter(Boolean).join('\n')}})}
+}
+async function poster(data=request()){
+ let {head,groups,banner='NABI  /  EDIT BRIEF     ·     ENGLISH  +  LIAM'}=data,cv=document.createElement('canvas'),g=cv.getContext('2d'),width=1800
+ const wrap=(str,w,font)=>{g.font=font;let out=[];for(let s of str.split('\n')){let l='';for(let ch of s){if(g.measureText(l+ch).width>w){out.push(l);l=''}l+=ch}out.push(l)}return out}
+ let font='32px sans-serif',intro=wrap(head,1660,font),y=125+intro.length*46
+ for(let b of groups){
+ b.lines=wrap(b.text,800,'35px sans-serif');b.frames=[];let left=0,top=0,row=0
+ for(let [idx,src] of b.photos.entries()){let im=await decode(src),r=im.width/im.height,wide=r>=2,w=b.large?(b.photos.length===1?830:406):wide?830:r>=1?400:196,h=Math.max(1,Math.round(Math.min(w/r,b.large?510:340)))
+ if(left+w>830){top+=row+12;left=row=0}
+ b.frames.push({im,x:60+left,y:top,w,h,pinned:b.pin===idx,label:b.labels?.[idx]||(b.pin!==undefined?(b.pin===idx?'PIN  ':'')+(idx+1):'')});left+=w+14;row=Math.max(row,h+44)}
+ b.y=y;b.h=Math.max(114+top+row,110+b.lines.length*51);y+=b.h+24
+ }
+ let scale=Math.min(1,15500/y,Math.sqrt(15500000/(width*y)))
+ if(scale<.35)throw Error('한 장의 해상도 한도를 넘었어요. 캡처 여백이나 설명을 줄여 주세요.')
+ cv.width=Math.ceil(width*scale);cv.height=Math.ceil(y*scale);g.scale(scale,scale);g.fillStyle='#f4f2fc';g.fillRect(0,0,width,y);g.fillStyle='#6644bd';g.font='bold 34px sans-serif';g.fillText(banner,60,55);g.fillStyle='#29243f';g.font=font;intro.forEach((l,i)=>g.fillText(l,60,112+i*46))
+ for(let b of groups){g.fillStyle='white';g.fillRect(35,b.y,1730,b.h);g.fillStyle='#6847c2';g.font='bold 43px sans-serif';g.fillText(b.title,68,b.y+60);g.font='35px sans-serif';g.fillStyle='#242138';b.lines.forEach((l,i)=>g.fillText(l,928,b.y+106+i*51))
+ for(let {im,x,y:dy,w,h,pinned,label} of b.frames){let top=b.y+82+dy,r=Math.min(w/im.width,h/im.height);if(pinned){g.fillStyle='#703eda';g.fillRect(x-5,top-5,w+10,h+10)}g.fillStyle=pinned?'#6631cb':'#504575';g.font='bold 30px sans-serif';if(label)g.fillText(label,x+4,top+h+36);g.drawImage(im,x+(w-im.width*r)/2,top+(h-im.height*r)/2,im.width*r,im.height*r)}}
+ return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('이미지 생성 실패. 캡처 여백을 줄여 주세요.'))))
+}
+on('previewSub',async()=>preview(await poster()))
+on('copySub',()=>copyAll(request(),'Nabi-CapCut'))
+
+})()
 </script></html>
+
+
