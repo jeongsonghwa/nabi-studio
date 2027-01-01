@@ -592,7 +592,804 @@ async function poster(data=request()){
 on('previewSub',async()=>preview(await poster()))
 on('copySub',()=>copyAll(request(),'Nabi-CapCut'))
 
+/* ============================================
+   NABI STUDIO
+   탭별 전체 초기화 및 장면 관리 개선
+============================================ */
+
+const nabiResetStyle = document.createElement('style')
+
+nabiResetStyle.textContent = `
+
+  .nabiResetBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 15px 20px;
+    background: #ffffff;
+    border: 1px solid #e9e5f2;
+    border-radius: 16px;
+  }
+
+  .nabiResetInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .nabiResetInfo span {
+    color: #302943;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .nabiResetInfo small {
+    font-size: 12px;
+    color: #888198;
+  }
+
+  .nabiResetButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 11px 17px;
+    border: 1px solid #f5ccd6;
+    border-radius: 11px;
+    background: #fff3f6;
+    color: #d44768;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .18s ease;
+    white-space: nowrap;
+  }
+
+  .nabiResetButton:hover {
+    background: #ffe4ec;
+    border-color: #ed9db3;
+    color: #c12b50;
+  }
+
+  .nabiResetButton:active {
+    transform: scale(.96);
+  }
+
+  .nabiResetButton:disabled {
+    opacity: .5;
+    cursor: default;
+  }
+
+  .nabiResetButton.done {
+    background: #eaf8f0;
+    color: #238251;
+    border-color: #bce9ce;
+  }
+
+  #motionBlocks section {
+    margin-bottom: 18px;
+    padding: 22px;
+  }
+
+  #motionBlocks textarea {
+    min-height: 200px;
+    font-size: 15px;
+    line-height: 1.7;
+    background: #faf9fd;
+    border-radius: 14px;
+  }
+
+  #motionBlocks .drop {
+    min-height: 200px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #f7f4ff;
+    border: 1.5px dashed #b99deb;
+    border-radius: 15px;
+    color: #6a46c7;
+  }
+
+  #motionBlocks .drop:hover {
+    background: #f0ebff;
+    border-color: #8b65e7;
+  }
+
+  #motionBlocks .drop img {
+    border-radius: 12px;
+    object-fit: contain;
+  }
+
+  #motionBlocks .bar h2 {
+    font-size: 18px;
+    color: #302943;
+  }
+
+  #motionBlocks .bar button {
+    border-radius: 9px;
+  }
+
+  .studio .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e8e4f1;
+    box-shadow: 0 8px 25px #30205412;
+  }
+
+  #viewer {
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    background: white !important;
+    color-scheme: light;
+    max-width: 94vw;
+    max-height: 92dvh;
+  }
+
+  #viewer[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #viewer .previewTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    background: white;
+    border-bottom: 1px solid #e8e4f1;
+    flex-shrink: 0;
+  }
+
+  #viewer #closePreview {
+    display: inline-flex !important;
+    justify-content: center;
+    align-items: center;
+    min-width: 85px;
+    min-height: 44px;
+    padding: 12px 20px !important;
+    border: none !important;
+    border-radius: 12px !important;
+    background: #704bd8 !important;
+    color: white !important;
+    -webkit-text-fill-color: white !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+  }
+
+  #viewer #closePreview:hover {
+    background: #5934bd !important;
+  }
+
+  #viewer .previewScroll {
+    padding: 20px;
+    overflow-y: auto;
+    min-height: 0;
+    background: #f4f2fa;
+  }
+
+  #viewer .previewScroll img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  #viewer::backdrop {
+    background: rgba(29, 22, 49, .48);
+    backdrop-filter: blur(4px);
+  }
+
+  @media(max-width: 650px) {
+
+    .nabiResetBar {
+      padding: 14px;
+      gap: 10px;
+    }
+
+    .nabiResetInfo span {
+      font-size: 15px;
+    }
+
+    .nabiResetInfo small {
+      font-size: 11px;
+    }
+
+    .nabiResetButton {
+      padding: 10px 13px;
+      font-size: 13px;
+    }
+
+    #motionBlocks section {
+      padding: 16px;
+    }
+
+    #viewer .previewTop {
+      padding: 13px 15px;
+    }
+
+    #viewer .previewScroll {
+      padding: 10px;
+    }
+
+    .studio .foot {
+      padding: 12px;
+      gap: 8px;
+    }
+
+  }
+`
+
+document.head.appendChild(nabiResetStyle)
+
+
+/* ============================================
+   01. 공통 초기화 버튼 생성
+============================================ */
+
+function createNabiResetBar(
+  parent,
+  id,
+  title,
+  description,
+  buttonText,
+  callback
+) {
+
+  if (!parent || by(id)) return
+
+  const bar = document.createElement('div')
+  bar.className = 'nabiResetBar'
+
+  const info = document.createElement('div')
+  info.className = 'nabiResetInfo'
+
+  const heading = document.createElement('span')
+  heading.textContent = title
+
+  const desc = document.createElement('small')
+  desc.textContent = description
+
+  info.append(heading, desc)
+
+  const button = document.createElement('button')
+
+  button.id = id
+  button.type = 'button'
+  button.className = 'nabiResetButton'
+  button.textContent = buttonText
+
+  button.onclick = async () => {
+
+    if (button.disabled) return
+
+    button.disabled = true
+
+    try {
+
+      await callback()
+
+      button.classList.add('done')
+      button.textContent = '✓ 초기화 완료'
+
+      setTimeout(() => {
+        button.classList.remove('done')
+        button.textContent = buttonText
+      }, 1300)
+
+    } catch (error) {
+
+      console.error(error)
+
+      msg(
+        error.message ||
+        '초기화 중 문제가 발생했어요.'
+      )
+
+    } finally {
+
+      button.disabled = false
+
+    }
+  }
+
+  bar.append(info, button)
+
+  parent.prepend(bar)
+}
+
+
+/* ============================================
+   02. 이미지 전체 초기화
+============================================ */
+
+async function resetNabiImages() {
+
+  if (restoring || busy || !db) {
+    throw Error('이미지 준비가 끝나면 다시 눌러 주세요.')
+  }
+
+  // 기존 장면 전체 삭제
+  scenes = [{}]
+
+  selectedScene = 0
+
+  // 빈 장면 하나로 복원
+  await showScene(0)
+
+  // B 배경 초기화
+  albums.B = []
+
+  delete pics.B
+
+  render('B')
+
+  // C 스케치 초기화
+  drawing = false
+
+  historyList.length = 0
+
+  ctx.globalCompositeOperation = 'source-over'
+
+  ctx.clearRect(
+    0,
+    0,
+    pad.width,
+    pad.height
+  )
+
+  ctx.beginPath()
+
+  hint.hidden = false
+
+  // D 상황 설명 초기화
+  scene.value = ''
+  story.value = ''
+
+  // 틱톡 기본 비율 복원
+  ratio.value = '1080x1920'
+
+  // 파일 선택 초기화
+  file.value = ''
+
+  // 펜 설정 초기화
+  size.value = size.defaultValue
+
+  const firstPen = pens.querySelector('.dot')
+
+  if (firstPen) {
+    firstPen.click()
+  }
+
+  focusBox('B')
+
+  // 기존 저장 폴더 연결 해제
+  localDir = null
+
+  by('changeDir').hidden = true
+
+  if (folderOK) {
+
+    by('localInfo').textContent =
+      '바탕화면 등 원하는 폴더를 선택하세요.'
+
+  } else {
+
+    by('localInfo').textContent =
+      'PNG 다운로드 후 원하는 폴더에 저장하세요.'
+
+  }
+
+  // 장면 목록 다시 표시
+  sceneButtons()
+
+  // 브라우저에 초기화된 상태 저장
+  save()
+
+  // A 레퍼런스와 나비 기본 외형은 유지
+}
+
+createNabiResetBar(
+  by('scenes'),
+  'resetNabiImages',
+  '이미지 작업',
+  '나비 레퍼런스 A는 유지하고 모든 장면을 비워요.',
+  '↻ 이미지 전체 초기화',
+  resetNabiImages
+)
+
+
+/* ============================================
+   03. 영상 기본 장면 생성
+============================================ */
+
+function blankNabiMotion() {
+
+  return {
+
+    src: '',
+    memo: ''
+
+  }
+}
+
+
+/* ============================================
+   04. 영상 전체 초기화
+============================================ */
+
+function resetNabiMotion() {
+
+  if (!ready || loading) {
+    throw Error('사진 처리가 끝나면 다시 눌러 주세요.')
+  }
+
+  state.moves = [
+    blankNabiMotion()
+  ]
+
+  activeMove = state.moves[0]
+
+  const motionFiles = by('motionFiles')
+
+  if (motionFiles) {
+    motionFiles.value = ''
+  }
+
+  // 기존 공통 영상 프롬프트는 유지
+  motionCards()
+
+  persist()
+}
+
+createNabiResetBar(
+  by('motionPanel'),
+  'resetNabiMotion',
+  '영상 작업',
+  '공통 프롬프트는 유지하고 장면별 사진과 지시를 비워요.',
+  '↻ 영상 전체 초기화',
+  resetNabiMotion
+)
+
+
+/* ============================================
+   05. 불필요한 상단 사진 추가 영역 제거
+============================================ */
+
+const originalMotionUpload =
+  by('motionDrop')?.closest('section')
+
+if (originalMotionUpload) {
+  originalMotionUpload.hidden = true
+}
+
+
+/* ============================================
+   06. 영상 장면 관리
+============================================ */
+
+motionCards = function () {
+
+  if (!state.moves || state.moves.length === 0) {
+
+    state.moves = [
+      blankNabiMotion()
+    ]
+
+    activeMove = state.moves[0]
+  }
+
+  const area = by('motionBlocks')
+
+  area.replaceChildren()
+
+  state.moves.forEach((item, index) => {
+
+    const card = el('section', area)
+
+    const bar = el(
+      'div',
+      card,
+      null,
+      'bar'
+    )
+
+    el(
+      'h2',
+      bar,
+      '추가 지시 ' + (index + 1)
+    )
+
+    arrows(
+      bar,
+      state.moves,
+      index,
+      motionCards,
+      true
+    )
+
+    const removeButton = btn(
+      bar,
+      '삭제',
+      () => {
+
+        if (loading) return
+
+        state.moves.splice(index, 1)
+
+        if (!state.moves.length) {
+
+          state.moves.push(
+            blankNabiMotion()
+          )
+        }
+
+        activeMove =
+          state.moves[
+            Math.min(index, state.moves.length - 1)
+          ]
+
+        motionCards()
+
+        persist()
+      }
+    )
+
+    removeButton.className =
+      'nabiResetButton end'
+
+    card.onfocusin =
+    card.onpointerdown = () => {
+
+      activeMove = item
+
+      for (const child of area.children) {
+
+        child.style.borderColor =
+          child === card
+            ? '#a58bef'
+            : ''
+      }
+    }
+
+    const row = el(
+      'div',
+      card,
+      null,
+      'split'
+    )
+
+    const box = el(
+      'label',
+      row,
+      item.src
+        ? '사진 교체'
+        : '사진 선택 또는 붙여넣기',
+      'drop'
+    )
+
+    if (item.src) {
+
+      const image = el('img', box)
+
+      image.src = item.src
+
+      image.alt =
+        '영상 참고 사진 ' + (index + 1)
+
+      image.style.width = '100%'
+      image.style.height = '200px'
+      image.style.objectFit = 'contain'
+    }
+
+    const input = el('input', box)
+
+    input.type = 'file'
+
+    input.accept = 'image/*'
+
+    input.multiple = true
+
+    bindDrop(box, input, item)
+
+    const label = el(
+      'label',
+      row,
+      '이 사진의 움직임'
+    )
+
+    const memo = el('textarea', label)
+
+    memo.placeholder =
+      '예) 나비는 가만히 앉아 있고, 바람에 옷자락만 살짝 움직여. 카메라는 천천히 줌인해 줘.'
+
+    memo.value = item.memo || ''
+
+    memo.oninput = () => {
+
+      item.memo = memo.value
+
+      persist()
+    }
+  })
+}
+
+
+/* ============================================
+   07. 영상 장면 추가 버튼
+============================================ */
+
+by('addMotion').onclick = () => {
+
+  if (!ready || loading) return
+
+  const item = blankNabiMotion()
+
+  state.moves.push(item)
+
+  activeMove = item
+
+  motionCards()
+
+  persist()
+
+  by('motionBlocks')
+    .lastElementChild
+    ?.scrollIntoView({
+
+      behavior: 'smooth',
+      block: 'center'
+
+    })
+}
+
+
+/* ============================================
+   08. 자막 및 리암 음성 초기화
+============================================ */
+
+function resetNabiSubtitles() {
+
+  if (!ready || loading) {
+    throw Error('사진 처리가 끝나면 다시 눌러 주세요.')
+  }
+
+  // 모든 구간 삭제
+  state.groups = [
+    empty()
+  ]
+
+  // 영상 제목 초기화
+  state.title = ''
+
+  by('subTitle').value = ''
+
+  // 선택 구간 초기화
+  current = 0
+
+  // 공통 자막 지시문 유지
+  blocks()
+
+  persist()
+}
+
+createNabiResetBar(
+  by('subPanel'),
+  'resetNabiSubtitles',
+  '자막 · 리암 음성 작업',
+  '공통 지시문은 유지하고 사진, 대사, 주소를 모두 비워요.',
+  '↻ 자막 전체 초기화',
+  resetNabiSubtitles
+)
+
+
+/* ============================================
+   09. 영상 공통 프롬프트 기본값 복원
+============================================ */
+
+by('motionReset').onclick = () => {
+
+  by('motionBody').value = M
+
+  state.motion = M
+
+  persist()
+
+  msg('기본 프롬프트로 복원했어요.')
+}
+
+
+/* ============================================
+   10. 미리보기 닫기
+============================================ */
+
+by('closePreview').onclick = () => {
+
+  by('viewer').close()
+}
+
+by('viewer').addEventListener(
+  'click',
+  event => {
+
+    if (event.target === by('viewer')) {
+      by('viewer').close()
+    }
+  }
+)
+
+
+/* ============================================
+   11. 기존 확인 팝업 제거
+============================================ */
+
+// 이 작업실 페이지 내부에서만 적용
+window.confirm = () => true
+
+window.alert = () => {}
+
+// 클립보드 복사 실패 시 팝업 대신 직접 복사 시도
+window.prompt = (message, value = '') => {
+
+  const textarea =
+    document.createElement('textarea')
+
+  textarea.value = value
+
+  textarea.style.position = 'fixed'
+  textarea.style.left = '-9999px'
+
+  document.body.appendChild(textarea)
+
+  textarea.select()
+
+  let copied = false
+
+  try {
+
+    copied = document.execCommand('copy')
+
+  } catch {}
+
+  textarea.remove()
+
+  msg(
+    copied
+      ? '복사 완료'
+      : '브라우저에서 복사를 허용해 주세요.'
+  )
+
+  return null
+}
+
+
+/* ============================================
+   12. 최초 실행 시 빈 장면 유지
+============================================ */
+
+if (ready) {
+
+  motionCards()
+
+  blocks()
+}
+
 })()
-</script></html>
+</script>
+</html>
 
 
